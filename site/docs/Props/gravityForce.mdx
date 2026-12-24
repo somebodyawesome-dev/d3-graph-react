@@ -1,15 +1,15 @@
 ---
 title: gravityForce
 sidebar_label: gravityForce
-description: Pull the whole graph toward a center point so it stays in view.
+description: Keep the whole graph centered on a point.
 ---
 
 import { GravityForceDemo } from "@site/src/components/demos/PropDemos";
 
 # `gravityForce`
 
-Pulls every node toward a fixed point — the graph's "center of gravity". Without it, a strong
-[`chargeForce`](./chargeForce) will slowly push disconnected clusters out of view.
+Shifts the whole graph so that its average position sits on a fixed point. Distances between nodes
+don't change: it centers the layout, it doesn't compact it.
 
 ```tsx
 <Graph
@@ -20,17 +20,17 @@ Pulls every node toward a fixed point — the graph's "center of gravity". Witho
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
-| `strength` | `number` | How firmly nodes are pulled to the center. Useful range: `0.01 – 0.3`. |
+| `strength` | `number` | How fast the graph recenters. Useful range: `0.01 – 0.3`. |
 | `center_x` | `number` | X coordinate of the center, in graph pixels (origin = top-left of the container). |
 | `center_y` | `number` | Y coordinate of the center. |
 
-Crank the strength up and watch the cluster snap to the middle:
+Crank the strength up and watch the graph snap to the middle:
 
 <GravityForceDemo />
 
 ## Centering on your container
 
-The coordinates are in the graph's own pixel space, so to center the pull in your container,
+The coordinates are in the graph's own pixel space, so to center the graph in your container,
 use half its rendered size:
 
 ```tsx
@@ -56,8 +56,7 @@ useEffect(() => {
 </div>;
 ```
 
-:::tip
-Keep `strength` low (`≈ 0.05`) for most layouts — it should gently anchor the graph, not crush
-it into a ball. If nodes overlap when you raise gravity, add a stronger repelling
-[`chargeForce`](./chargeForce) to balance it.
+:::tip Disconnected clusters
+[`chargeForce`](./chargeForce) can still push unlinked clusters apart and out of view. To pull every
+node inward, register `forceX` and `forceY` through [`onSimulationCreated`](./onSimulationCreated).
 :::

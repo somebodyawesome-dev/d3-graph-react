@@ -42,22 +42,26 @@ const InstallCommand = () => {
     navigator.clipboard.writeText("npm install d3-graph-react").then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    });
+      // permission denied: the command stays visible to copy by hand
+    }, () => {});
   };
 
   return (
-    <button
-      type="button"
-      onClick={copy}
-      aria-label="Copy install command"
-      className="group flex items-center gap-3 rounded-xl border border-slate-700/70 bg-[#0d1019] px-4 py-3 font-mono text-sm text-slate-300 transition hover:border-indigo-400/60 cursor-pointer"
-    >
-      <span className="select-none text-slate-500">$</span>
-      <span>npm install d3-graph-react</span>
-      <span className="ml-2 text-slate-500 transition group-hover:text-indigo-300">
-        {copied ? <Check size={16} className="text-emerald-400" /> : <Copy size={16} />}
-      </span>
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label="Copy install command"
+        className="group flex items-center gap-3 rounded-xl border border-slate-700/70 bg-[#0d1019] px-4 py-3 font-mono text-sm text-slate-300 transition hover:border-indigo-400/60 cursor-pointer"
+      >
+        <span className="select-none text-slate-500">$</span>
+        <span>npm install d3-graph-react</span>
+        <span className="ml-2 text-slate-500 transition group-hover:text-indigo-300">
+          {copied ? <Check size={16} className="text-emerald-400" /> : <Copy size={16} />}
+        </span>
+      </button>
+      <span role="status" className="sr-only">{copied ? "Copied" : ""}</span>
+    </>
   );
 };
 
@@ -87,7 +91,7 @@ export default function Hero() {
             className="mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-semibold text-indigo-300 hover:border-indigo-400/60 hover:no-underline"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            v1.3.0 — MIT licensed
+            On npm — MIT licensed
           </a>
 
           <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl xl:text-6xl">

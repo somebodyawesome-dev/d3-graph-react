@@ -8,7 +8,6 @@ const config: Config = {
   url: "https://somebodyawesome-dev.github.io",
   baseUrl: "/d3-graph-react/",
   onBrokenLinks: "throw",
-  onBrokenMarkdownLinks: "warn",
   favicon: "img/favicon.png",
   organizationName: "somebodyawesome-dev",
   projectName: "d3-graph-react",
@@ -38,6 +37,7 @@ const config: Config = {
 
   markdown: {
     mermaid: false,
+    hooks: { onBrokenMarkdownLinks: "warn" },
   },
 
   themeConfig: {
@@ -107,7 +107,7 @@ const config: Config = {
             { label: "Playground", to: "docs/Playground" },
             {
               label: "Changelog",
-              href: "https://github.com/somebodyawesome-dev/d3-graph-react/releases",
+              href: "https://github.com/somebodyawesome-dev/d3-graph-react/blob/main/package/CHANGELOG.md",
             },
           ],
         },

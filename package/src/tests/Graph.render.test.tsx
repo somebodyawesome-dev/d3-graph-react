@@ -46,6 +46,48 @@ describe('<Graph /> rendering', () => {
     expect(container.querySelectorAll('path.link')).toHaveLength(1);
   });
 
+  it('skips links that reference missing nodes when a linkForce is configured', () => {
+    const cap = createSimCapture();
+    const graph = {
+      nodes: [{ id: 'a' }, { id: 'b' }],
+      links: [
+        { source: 0, target: 99 },
+        { source: 0, target: 1 },
+      ],
+    };
+    const { container } = render(
+      <Graph graph={graph} linkForce={{ strength: 1, length: 100 }} onSimulationCreated={cap.captureAndStop} />,
+    );
+    act(() => cap.current.stop());
+    expect(container.querySelectorAll('path.link')).toHaveLength(1);
+  });
+
+  it('never hands undefined data to custom components when the graph shrinks', () => {
+    const cap = createSimCapture();
+    const NodeComponent: NodeComponentType<{ id: string }> = ({ node }) => <span className="label">{node.id}</span>;
+    const LinkComponent: LinkComponentType<{ source: number; target: number }> = ({ link }) => (
+      <path className="custom-link" data-source={link.source} />
+    );
+    const props = { NodeComponent, LinkComponent, onSimulationCreated: cap.captureAndStop };
+    const { container, rerender } = render(<Graph graph={sampleGraph()} {...props} />);
+
+    rerender(<Graph graph={{ nodes: [{ id: 'alpha' }], links: [] }} {...props} />);
+    expect(container.querySelectorAll('.label')).toHaveLength(1);
+    expect(container.querySelectorAll('.custom-link')).toHaveLength(0);
+  });
+
+  it('shows payload edits without resetting the layout', () => {
+    const cap = createSimCapture();
+    const graph = (label: string) => ({ nodes: [{ id: 'a', label }], links: [] });
+    const NodeComponent: NodeComponentType<{ id: string; label: string }> = ({ node }) => <b>{node.label}</b>;
+    const props = { NodeComponent, onSimulationCreated: cap.captureAndStop };
+    const { container, rerender } = render(<Graph graph={graph('old')} {...props} />);
+
+    rerender(<Graph graph={graph('new')} {...props} />);
+    expect(container.querySelector('b')!.textContent).toBe('new');
+    expect(cap.sims).toHaveLength(1);
+  });
+
   it('uses a per-instance marker id referenced by the default links', () => {
     const cap = createSimCapture();
     const { container } = render(<Graph graph={sampleGraph()} onSimulationCreated={cap.captureAndStop} />);
@@ -99,6 +141,19 @@ describe('<Graph /> rendering', () => {
     tickSim(cap.current, 50);
     expect(node.getAttribute('transform')).not.toBe(before);
     expect(node.getAttribute('transform')).not.toContain('NaN');
+  });
+
+  it('commits the new positions when two ticks land in one React batch', () => {
+    const cap = createSimCapture();
+    const { container } = render(<Graph graph={sampleGraph()} onSimulationCreated={cap.captureAndStop} />);
+
+    const tick = cap.current.on('tick') as () => void;
+    cap.current.nodes()[0].x = 77;
+    act(() => {
+      tick();
+      tick();
+    });
+    expect(container.querySelector('.node')!.getAttribute('transform')).toBe('translate(77,0)');
   });
 
   it('keeps rendering and ticking after the graph prop is replaced', () => {

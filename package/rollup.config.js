@@ -11,8 +11,8 @@ import pkg from './package.json';
 function injectImport() {
   return {
     name: 'inject-import',
-    renderChunk(code) {
-      const importStatement = `import './index.css';\n`;
+    renderChunk(code, _chunk, { format }) {
+      const importStatement = format === 'cjs' ? `require('./index.css');\n` : `import './index.css';\n`;
       return importStatement + code;
     },
   };
@@ -35,6 +35,10 @@ export default [
       peerDepsExternal(),
       typescript({
         tsconfig: './tsconfig.json',
+        // the plugin's default `*.ts+(|x)` glob no longer matches .tsx since picomatch 2.3.2
+        include: ['**/*.{ts,tsx}'],
+        // keep test declarations out of the published package
+        tsconfigOverride: { exclude: ['src/tests'] },
       }),
       postCSS({
         extract: true,

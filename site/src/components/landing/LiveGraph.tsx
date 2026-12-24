@@ -80,17 +80,19 @@ export default function LiveGraph({
   linkLength = 110,
   linkStrength = 0.6,
   gravityStrength = 0.07,
-  ambient = 0.04,
+  ambient,
   graphProps,
 }: LiveGraphProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [center, setCenter] = useState<[number, number] | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const centerRef = useRef(center);
   centerRef.current = center;
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
+    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const update = () =>
       setCenter([el.clientWidth / 2, el.clientHeight / 2]);
     update();
@@ -143,7 +145,7 @@ export default function LiveGraph({
           chargeForce={chargeForce}
           linkForce={linkForce}
           gravityForce={gravity}
-          ambientAlphaTarget={ambient}
+          ambientAlphaTarget={ambient ?? (reducedMotion ? 0 : 0.04)}
           zoomScale={[0.4, 4]}
           onSimulationCreated={handleSimulationCreated}
           {...restGraphProps}

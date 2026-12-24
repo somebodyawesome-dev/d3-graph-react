@@ -95,7 +95,7 @@ function GraphComponent<N extends Node, L extends Link>({
   );
 }
 
-export function Graph<N extends Node, L extends Link>(props: GraphType<N, L>) {
+export function Graph<N extends Node = Node, L extends Link = Link>(props: GraphType<N, L>) {
   return (
     <SelectorsProvider containerId={props.containerId}>
       <GraphComponent {...props} />

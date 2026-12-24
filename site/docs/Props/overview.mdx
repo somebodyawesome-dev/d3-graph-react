@@ -40,8 +40,8 @@ type-safety in `NodeComponent` and `LinkComponent`.
 | [`ambientAlphaTarget`](./ambientAlphaTarget) | `number` | `0` | Keeps the simulation gently running instead of settling. |
 | [`onSimulationCreated`](./onSimulationCreated) | `(simulation) => void` | — | Hands you the raw d3-force simulation instance. |
 | [`containerId`](#styling-hooks) | `string` | — | `id` applied to the container `<div>`. |
-| [`containerClassName`](#styling-hooks) | `string` | `"w-full flex"` | Class applied to the container `<div>`. |
-| [`svgClassName`](#styling-hooks) | `string` | `"w-full min-h-full"` | Class applied to the `<svg>` element. |
+| [`containerClassName`](#styling-hooks) | `string` | `"d3gr-w-full d3gr-flex"` | Class applied to the container `<div>`. |
+| [`svgClassName`](#styling-hooks) | `string` | `"d3gr-block d3gr-w-full d3gr-min-h-full"` | Class applied to the `<svg>` element. |
 
 :::info Forces are opt-in
 A force is only registered with the simulation when its prop is provided. Pass nothing and the

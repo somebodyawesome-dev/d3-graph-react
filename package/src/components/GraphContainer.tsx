@@ -15,8 +15,8 @@ export const GraphContainer = ({
 }) => {
   const { containerRef, markerId } = useSelectorsContext();
   return (
-    <div ref={containerRef} id={containerId} className={containerClassName || 'w-full flex'}>
-      <svg className={svgClassName || 'w-full min-h-full'}>
+    <div ref={containerRef} id={containerId} className={containerClassName || 'd3gr-w-full d3gr-flex'}>
+      <svg className={svgClassName || 'd3gr-block d3gr-w-full d3gr-min-h-full'}>
         <defs>
           <marker
             id={markerId}

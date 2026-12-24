@@ -26,7 +26,14 @@ const data = {
   ],
 };
 
-<Graph graph={data} chargeForce={{ strength: -200 }} />;
+<div style={{ height: 500, display: "flex" }}>
+  <Graph
+    graph={data}
+    chargeForce={{ strength: -200 }}
+    linkForce={{ length: 120, strength: 1 }}
+    gravityForce={{ strength: 0.06, center_x: 250, center_y: 250 }}
+  />
+</div>;
 ```
 
 <BasicGraphDemo />
@@ -67,17 +74,20 @@ If your data references nodes by id (as most APIs do), convert it once before re
 ```tsx
 const byId = new Map(rawNodes.map((node, index) => [node.id, index]));
 
-const links = rawLinks.map((link) => ({
-  ...link,
-  source: byId.get(link.source),
-  target: byId.get(link.target),
-}));
+const links = rawLinks.flatMap((link) => {
+  const source = byId.get(link.source);
+  const target = byId.get(link.target);
+  // drop links that point to a node you don't have
+  if (source === undefined || target === undefined) return [];
+  return [{ ...link, source, target }];
+});
 ```
 
 ## Updating the data
 
-The simulation is rebuilt when the `graph` object changes, so treat it immutably — create a new
-object instead of mutating the arrays in place:
+The simulation is rebuilt, and the layout restarts, when the node `id`s or the link endpoints
+change. Edits to your own fields (a label, a color) re-render in place and keep the layout. Treat
+the data immutably — create a new object instead of mutating the arrays in place:
 
 ```tsx
 const [data, setData] = useState(initialData);

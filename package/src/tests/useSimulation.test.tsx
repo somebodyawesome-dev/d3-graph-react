@@ -144,6 +144,41 @@ describe('useSimulation()', () => {
     act(() => sim.stop());
   });
 
+  it('rebuilds when links are class instances with different endpoints', () => {
+    class Edge {
+      constructor(public source: number, public target: number) {}
+    }
+    const cap = createSimCapture();
+    const { nodes } = sampleGraph();
+    const onSimulationCreated = cap.captureAndStop;
+    const { rerender } = renderSimulation({ graph: { nodes, links: [new Edge(0, 1)] }, onSimulationCreated });
+
+    rerender({ graph: { nodes, links: [new Edge(1, 2)] }, onSimulationCreated });
+    expect(cap.sims).toHaveLength(2);
+  });
+
+  it('accepts null-prototype nodes', () => {
+    const cap = createSimCapture();
+    const node = Object.assign(Object.create(null), { id: 'a' });
+    renderSimulation({ graph: { nodes: [node], links: [] }, onSimulationCreated: cap.captureAndStop });
+    expect(cap.current.nodes()[0].id).toBe('a');
+  });
+
+  it('keeps forces registered through onSimulationCreated', () => {
+    const custom = () => undefined;
+    const names = ['charge', 'center', 'link'];
+    const cap = createSimCapture();
+    renderSimulation({
+      graph: sampleGraph(),
+      onSimulationCreated: (sim) => {
+        cap.captureAndStop(sim);
+        names.forEach((name) => sim.force(name, custom));
+      },
+    });
+
+    names.forEach((name) => expect(cap.current.force(name)).toBe(custom));
+  });
+
   it('applies ambientAlphaTarget so the simulation keeps floating', () => {
     const cap = createSimCapture();
     renderSimulation({ graph: sampleGraph(), ambientAlphaTarget: 0.15, onSimulationCreated: cap.capture });
