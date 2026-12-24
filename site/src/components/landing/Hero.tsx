@@ -2,6 +2,7 @@ import React, { createContext, useContext, useMemo, useState } from "react";
 import Link from "@docusaurus/Link";
 import { forceCollide } from "d3-force";
 import LiveGraph from "./LiveGraph";
+import pkg from "d3-graph-react/package.json";
 import InstallCommand from "./InstallCommand";
 import { BUNDLED, D3_MODULES, dependentsOf, moduleLinks, names } from "../../examples/d3Modules";
 
@@ -123,6 +124,12 @@ export default function Hero() {
               </Link>
               <InstallCommand />
             </div>
+            <Link
+              className="dgr-icon dgr-icon--npm mt-6 text-[0.95rem] text-muted hover:text-ink"
+              href="https://www.npmjs.com/package/d3-graph-react"
+            >
+              Version {pkg.version} on npm
+            </Link>
           </div>
         </div>
 
