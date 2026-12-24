@@ -18,14 +18,17 @@ const CharacterNode = ({ node }: { node: GraphNode }) => {
         height: 70,
         borderRadius: "50%",
         overflow: "hidden",
-        border: "3px solid white",
-        backgroundColor: "#fff",
-        boxShadow: "0 0 5px rgba(0,0,0,0.4)",
+        boxSizing: "border-box",
+        border: "2px solid var(--dgr-surface)",
+        backgroundColor: "var(--dgr-sunken)",
       }}
     >
       <img
         src={useBaseUrl(`/img/theoffice/${node.image}`)}
         alt={node.name}
+        width={70}
+        height={70}
+        draggable={false}
         style={{
           width: "100%",
           height: "100%",

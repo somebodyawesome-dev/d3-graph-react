@@ -1,7 +1,7 @@
 ---
-title: Introduction
+title: "Introduction to d3-graph-react"
 sidebar_label: Introduction
-description: d3-graph-react is a fully typed React component for interactive, force-directed graphs powered by d3-force.
+description: "What d3-graph-react is, how it splits work between D3 and React, and when to use it for interactive force-directed graphs."
 ---
 
 import { BasicGraphDemo } from "@site/src/components/demos/PropDemos";
@@ -31,16 +31,16 @@ The result is a graph that feels native to your React codebase: declarative prop
 
 ## Highlights
 
-- ⚛️ **React-first rendering** — nodes and links are your own components, not SVG strings.
-- 🧲 **Tunable physics** — configure [link](./Props/linkForce), [charge](./Props/chargeForce)
+- **React-first rendering** — nodes and links are your own components, not SVG strings.
+- **Tunable physics** — configure [link](./Props/linkForce), [charge](./Props/chargeForce)
   and [gravity](./Props/gravityForce) forces with simple props.
-- 🖱️ **Interactions built in** — drag-and-drop nodes, plus [zoom & pan](./Props/zoomScale) with
+- **Interactions built in** — drag-and-drop nodes, plus [zoom & pan](./Props/zoomScale) with
   configurable limits.
-- 🌊 **Ambient motion** — keep the graph [gently floating](./Props/ambientAlphaTarget) instead
+- **Ambient motion** — keep the graph [gently floating](./Props/ambientAlphaTarget) instead
   of freezing in place.
-- 🛠️ **Full escape hatch** — grab the raw d3 simulation with
+- **Full escape hatch** — grab the raw d3 simulation with
   [`onSimulationCreated`](./Props/onSimulationCreated).
-- 🦺 **TypeScript-first** — generic over your node and link types, so your custom data is fully
+- **TypeScript-first** — generic over your node and link types, so your custom data is fully
   typed inside `NodeComponent` and `LinkComponent`.
 
 ## A taste of the API

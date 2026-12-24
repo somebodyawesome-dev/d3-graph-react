@@ -1,151 +1,148 @@
-import React, { useState } from "react";
+import React, { createContext, useContext, useMemo, useState } from "react";
 import Link from "@docusaurus/Link";
-import { ArrowRight, Check, Copy } from "lucide-react";
-import LiveGraph, { LiveLink, LiveNode } from "./LiveGraph";
+import { forceCollide } from "d3-force";
+import LiveGraph from "./LiveGraph";
+import InstallCommand from "./InstallCommand";
+import { BUNDLED, D3_MODULES, dependentsOf, moduleLinks, names } from "../../examples/d3Modules";
 
-const heroNodes: LiveNode[] = [
-  { id: 0, label: "d3-graph-react" },
-  { id: 1, label: "React 18", cyan: true },
-  { id: 2, label: "d3-force" },
-  { id: 3, label: "TypeScript", cyan: true },
-  { id: 4, label: "Drag me!" },
-  { id: 5, label: "Zoom & Pan", cyan: true },
-  { id: 6, label: "Custom Nodes" },
-  { id: 7 },
-  { id: 8 },
-  { id: 9 },
-  { id: 10 },
-  { id: 11 },
-  { id: 12 },
-  { id: 13 },
-];
+const Focus = createContext<{ focus: string | null; setFocus: (name: string | null) => void }>({
+  focus: null,
+  setFocus: () => {},
+});
 
-const heroLinks: LiveLink[] = [
-  { source: 0, target: 1 },
-  { source: 0, target: 2 },
-  { source: 0, target: 3 },
-  { source: 0, target: 4 },
-  { source: 0, target: 5 },
-  { source: 0, target: 6 },
-  { source: 1, target: 7 },
-  { source: 2, target: 8 },
-  { source: 2, target: 9 },
-  { source: 3, target: 10 },
-  { source: 5, target: 11 },
-  { source: 6, target: 12 },
-  { source: 6, target: 13 },
-];
+const isRelated = (a: string, b: string) =>
+  a === b || D3_MODULES[a].includes(b) || D3_MODULES[b].includes(a);
 
-const InstallCommand = () => {
-  const [copied, setCopied] = useState(false);
-  const copy = () => {
-    navigator.clipboard.writeText("npm install d3-graph-react").then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-      // permission denied: the command stays visible to copy by hand
-    }, () => {});
-  };
+const size = (name: string) => 12 + 5 * dependentsOf(name).length;
+
+// the box is exactly the dot, so links meet its center; the label overflows it
+const ModuleNode = ({ node }: { node: { id: number; label: string } }) => {
+  const { focus, setFocus } = useContext(Focus);
+  const name = node.label;
+  const d = size(name);
+  const dimmed = focus !== null && !isRelated(focus, name);
+  const bundled = BUNDLED.has(name);
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={copy}
-        aria-label="Copy install command"
-        className="group flex items-center gap-3 rounded-xl border border-slate-700/70 bg-[#0d1019] px-4 py-3 font-mono text-sm text-slate-300 transition hover:border-indigo-400/60 cursor-pointer"
+    <div
+      onMouseEnter={() => setFocus(name)}
+      onMouseLeave={() => setFocus(null)}
+      style={{ width: d, height: d }}
+    >
+      <div
+        className="box-border rounded-full border-2 border-solid transition-colors"
+        style={{
+          height: d,
+          borderColor: dimmed ? "var(--dgr-line)" : bundled ? "var(--dgr-accent)" : "var(--dgr-line-strong)",
+          background: dimmed || !bundled ? "var(--dgr-page)" : "var(--dgr-accent)",
+        }}
+      />
+      <div
+        className="w-28 pt-1 text-center text-xs font-medium leading-tight transition-colors"
+        style={{
+          marginLeft: d / 2 - 56,
+          color: dimmed ? "var(--dgr-line-strong)" : bundled ? "var(--dgr-ink)" : "var(--dgr-muted)",
+        }}
       >
-        <span className="select-none text-slate-500">$</span>
-        <span>npm install d3-graph-react</span>
-        <span className="ml-2 text-slate-500 transition group-hover:text-indigo-300">
-          {copied ? <Check size={16} className="text-emerald-400" /> : <Copy size={16} />}
-        </span>
-      </button>
-      <span role="status" className="sr-only">{copied ? "Copied" : ""}</span>
-    </>
+        {name}
+      </div>
+    </div>
   );
 };
 
-export default function Hero() {
+const ModuleLink = ({ link, sourceNode, targetNode }: any) => {
+  const { focus } = useContext(Focus);
+  const source = names[link.source];
+  const target = names[link.target];
+  const active = focus === source || focus === target;
+  const a = size(source) / 2;
+  const b = size(target) / 2;
   return (
-    <header className="relative overflow-hidden">
-      {/* background glows */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 -left-40 h-[480px] w-[480px] rounded-full opacity-25"
-        style={{ background: "radial-gradient(circle, #6366f1 0%, transparent 65%)" }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-48 right-0 h-[520px] w-[520px] rounded-full opacity-20"
-        style={{ background: "radial-gradient(circle, #22d3ee 0%, transparent 65%)" }}
-      />
-      <div aria-hidden className="dgr-dot-grid pointer-events-none absolute inset-0 opacity-50" />
+    <line
+      x1={sourceNode.x + a}
+      y1={sourceNode.y + a}
+      x2={targetNode.x + b}
+      y2={targetNode.y + b}
+      stroke={active ? "var(--dgr-accent)" : focus ? "var(--dgr-line)" : "var(--dgr-edge)"}
+      strokeWidth={active ? 2 : 1.25}
+    />
+  );
+};
 
-      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 pb-20 pt-16 lg:grid-cols-2 lg:gap-8 lg:pb-28 lg:pt-24">
-        {/* Copy column */}
-        <div className="text-center lg:text-left">
-          <a
-            href="https://www.npmjs.com/package/d3-graph-react"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-semibold text-indigo-300 hover:border-indigo-400/60 hover:no-underline"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            On npm — MIT licensed
-          </a>
+const nodes = names.map((label, id) => ({ id, label }));
 
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl xl:text-6xl">
-            Force-directed graphs,
-            <br />
-            <span className="dgr-gradient-text">the React way.</span>
-          </h1>
+const list = (items: string[]) => items.join(", ") || "no other module";
 
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-slate-400 lg:mx-0">
-            d3-graph-react wraps the power of <code className="text-indigo-300">d3-force</code> in
-            a fully typed React component. Render nodes and links as plain JSX, drag, zoom, and
-            animate — without writing a single line of D3.
-          </p>
+export default function Hero() {
+  const [focus, setFocus] = useState<string | null>(null);
+  const context = useMemo(() => ({ focus, setFocus }), [focus]);
 
-          <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start">
-            <Link className="dgr-btn dgr-btn--primary" to="/docs/QuickStart">
-              Get started <ArrowRight size={16} />
-            </Link>
-            <Link className="dgr-btn dgr-btn--ghost" to="/docs/Playground">
-              Open playground
-            </Link>
-          </div>
+  const graphProps = useMemo(
+    () => ({
+      NodeComponent: ModuleNode,
+      LinkComponent: ModuleLink,
+      onSimulationCreated: (simulation: any) => {
+        simulation.force("collide", forceCollide((n: any) => size(names[n.index]) / 2 + 22));
+      },
+    }),
+    []
+  );
 
-          <div className="mt-8 flex justify-center lg:justify-start">
-            <InstallCommand />
-          </div>
-        </div>
+  const graph = (centerX: number, charge: number, linkLength: number, className: string) => (
+    <LiveGraph
+      nodes={nodes}
+      links={moduleLinks}
+      charge={charge}
+      linkLength={linkLength}
+      linkStrength={0.35}
+      pull={0.1}
+      centerX={centerX}
+      nodeWidth={20}
+      zoomable={false}
+      graphProps={graphProps}
+      className={className}
+      label="Graph of the 30 D3 modules and the dependencies between them"
+    />
+  );
 
-        {/* Live graph column */}
-        <div className="relative">
-          <div className="overflow-hidden rounded-2xl border border-slate-700/60 bg-[#0d1019]/80 shadow-[0_24px_80px_rgba(99,102,241,0.18)] backdrop-blur">
-            {/* window chrome */}
-            <div className="flex items-center gap-2 border-b border-slate-800 px-4 py-3">
-              <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-              <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-              <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-              <span className="ml-3 font-mono text-xs text-slate-500">
-                {"<Graph />"} — live, try dragging a node
-              </span>
-              <span className="ml-auto flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                Live
-              </span>
+  return (
+    <header className="relative overflow-hidden border-0 border-b border-solid border-line">
+      <Focus.Provider value={context}>
+        <div className="hidden xl:absolute xl:inset-x-0 xl:bottom-14 xl:top-0 xl:flex">{graph(0.75, -290, 82, "h-full w-full")}</div>
+
+        <div className="pointer-events-none relative mx-auto flex max-w-[1440px] flex-col justify-center px-6 pb-6 pt-14 xl:px-10 xl:min-h-[min(46rem,calc(100svh-4rem))] xl:py-16">
+          <div className="pointer-events-auto max-w-[42rem]">
+            <h1 className="dgr-display">Force-directed graphs for React</h1>
+            <p className="dgr-lede mt-6 !max-w-[30rem]">
+              Pass in nodes and links. D3 works out the layout, and your own components draw it,
+              with drag, zoom and types included.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link className="dgr-btn dgr-btn--primary" to="/docs/QuickStart">
+                Read the quick start
+              </Link>
+              <InstallCommand />
             </div>
-            <LiveGraph
-              nodes={heroNodes}
-              links={heroLinks}
-              charge={-220}
-              linkLength={95}
-              className="dgr-dot-grid h-[420px] w-full lg:h-[480px]"
-            />
           </div>
         </div>
-      </div>
+
+        <div className="xl:hidden">{graph(0.47, -90, 42, "h-[30rem] w-full")}</div>
+
+        <p className="pointer-events-none relative mx-auto mb-0 min-h-[4.5rem] max-w-[1440px] px-6 pb-6 xl:px-10 text-sm text-muted xl:absolute xl:bottom-0 xl:right-0 xl:mx-0 xl:min-h-0 xl:max-w-[30rem] xl:text-right">
+          {focus ? (
+            <>
+              <strong className="text-ink">d3-{focus}</strong> uses {list(D3_MODULES[focus])}. Used
+              by {list(dependentsOf(focus))}.
+            </>
+          ) : (
+            <>
+              D3’s own 30 modules, drawn with this library. The{" "}
+              <strong className="text-accent">{BUNDLED.size} in blue</strong> ship inside it. Drag
+              one, or point at it.
+            </>
+          )}
+        </p>
+      </Focus.Provider>
     </header>
   );
 }

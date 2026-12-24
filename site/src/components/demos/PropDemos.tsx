@@ -1,3 +1,4 @@
+import { forceCollide } from "d3-force";
 import React, { useMemo, useRef, useState } from "react";
 import LiveGraph, { LiveLink, LiveNode } from "../landing/LiveGraph";
 import { DemoButton, DemoShell, Slider, Toggle } from "./DemoShell";
@@ -8,11 +9,11 @@ import { DemoButton, DemoShell, Slider, Toggle } from "./DemoShell";
 
 const clusterNodes: LiveNode[] = [
   { id: 0, label: "Hub" },
-  { id: 1, label: "Alpha", cyan: true },
+  { id: 1, label: "Alpha", alt: true },
   { id: 2, label: "Beta" },
-  { id: 3, label: "Gamma", cyan: true },
+  { id: 3, label: "Gamma", alt: true },
   { id: 4, label: "Delta" },
-  { id: 5, label: "Epsilon", cyan: true },
+  { id: 5, label: "Epsilon", alt: true },
 ];
 
 const clusterLinks: LiveLink[] = [
@@ -56,11 +57,11 @@ export function BasicGraphDemo() {
 /* ------------------------------------------------------------------ */
 
 const people = [
-  { id: 0, name: "Ava Chen", role: "Engineering Lead", color: "#818cf8" },
-  { id: 1, name: "Liam Park", role: "Frontend", color: "#22d3ee" },
-  { id: 2, name: "Mia Torres", role: "Design", color: "#a78bfa" },
-  { id: 3, name: "Noah Smith", role: "Backend", color: "#34d399" },
-  { id: 4, name: "Zoe Adams", role: "Data", color: "#fbbf24" },
+  { id: 0, name: "Ava Chen", role: "Engineering Lead", color: "var(--dgr-accent)" },
+  { id: 1, name: "Liam Park", role: "Frontend", color: "var(--dgr-teal)" },
+  { id: 2, name: "Mia Torres", role: "Design", color: "var(--dgr-rose)" },
+  { id: 3, name: "Noah Smith", role: "Backend", color: "var(--dgr-teal)" },
+  { id: 4, name: "Zoe Adams", role: "Data", color: "var(--dgr-amber)" },
 ];
 
 const peopleLinks: LiveLink[] = [
@@ -72,11 +73,10 @@ const peopleLinks: LiveLink[] = [
 
 const PersonNode = ({ node }: { node: any }) => (
   <div
-    className="flex items-center gap-2.5 rounded-xl border bg-[#11141d] px-3 py-2 shadow-lg"
-    style={{ borderColor: `${node.color}66`, cursor: "grab" }}
+    className="flex items-center gap-2.5 rounded-md border border-solid border-line-strong bg-surface py-2 pl-2 pr-3.5"
   >
     <span
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-[#0a0c12]"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-page"
       style={{ background: node.color }}
     >
       {node.name
@@ -85,21 +85,32 @@ const PersonNode = ({ node }: { node: any }) => (
         .join("")}
     </span>
     <span className="flex flex-col leading-tight">
-      <span className="whitespace-nowrap text-xs font-bold text-white">{node.name}</span>
-      <span className="whitespace-nowrap text-[10px] text-slate-400">{node.role}</span>
+      <span className="whitespace-nowrap text-[0.8125rem] font-semibold text-ink">{node.name}</span>
+      <span className="whitespace-nowrap text-xs text-muted">{node.role}</span>
     </span>
   </div>
 );
 
 export function NodeComponentDemo() {
-  const graphProps = useMemo(() => ({ NodeComponent: PersonNode }), []);
+  const graphProps = useMemo(
+    () => ({
+      NodeComponent: PersonNode,
+      // the cards are wider than the space the charge alone leaves between them
+      onSimulationCreated: (simulation: any) => {
+        simulation.force("collide", forceCollide(84));
+      },
+    }),
+    []
+  );
   return (
     <DemoShell title="NodeComponent={PersonCard}" height={400}>
       <LiveGraph
         nodes={people as any}
         links={peopleLinks}
         charge={-450}
-        linkLength={140}
+        linkLength={130}
+        pull={0.09}
+        nodeWidth={135}
         graphProps={graphProps}
         className="h-full w-full"
       />
@@ -113,8 +124,8 @@ export function NodeComponentDemo() {
 
 const wireNodes: LiveNode[] = [
   { id: 0, label: "API" },
-  { id: 1, label: "Web", cyan: true },
-  { id: 2, label: "Mobile", cyan: true },
+  { id: 1, label: "Web", alt: true },
+  { id: 2, label: "Mobile", alt: true },
   { id: 3, label: "Cache" },
   { id: 4, label: "Queue" },
 ];
@@ -127,9 +138,9 @@ const wireLinks = [
 ] as any[];
 
 const linkStyles: Record<string, { stroke: string; dash?: string }> = {
-  http: { stroke: "#818cf8" },
-  internal: { stroke: "#34d399" },
-  async: { stroke: "#fbbf24", dash: "6,4" },
+  http: { stroke: "var(--dgr-accent)" },
+  internal: { stroke: "var(--dgr-teal)" },
+  async: { stroke: "var(--dgr-amber)", dash: "6,4" },
 };
 
 const WireLink = ({ link, sourceNode, sourceNodeRef, targetNode, targetNodeRef }: any) => {
@@ -153,7 +164,7 @@ const WireLink = ({ link, sourceNode, sourceNodeRef, targetNode, targetNodeRef }
 };
 
 const LegendSwatch = ({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) => (
-  <span className="flex items-center gap-1.5 text-xs text-slate-300">
+  <span className="flex items-center gap-1.5 text-sm text-ink">
     <svg width="22" height="6">
       <line
         x1="0"
@@ -176,9 +187,9 @@ export function LinkComponentDemo() {
       title="LinkComponent={WireLink}"
       controls={
         <>
-          <LegendSwatch color="#818cf8" label="HTTP" />
-          <LegendSwatch color="#34d399" label="Internal" />
-          <LegendSwatch color="#fbbf24" label="Async" dashed />
+          <LegendSwatch color="var(--dgr-accent)" label="HTTP" />
+          <LegendSwatch color="var(--dgr-teal)" label="Internal" />
+          <LegendSwatch color="var(--dgr-amber)" label="Async" dashed />
         </>
       }
     >
@@ -186,7 +197,8 @@ export function LinkComponentDemo() {
         nodes={wireNodes}
         links={wireLinks}
         charge={-350}
-        linkLength={130}
+        linkLength={120}
+        pull={0.07}
         graphProps={graphProps}
         className="h-full w-full"
       />
@@ -213,16 +225,14 @@ export function ZoomScaleDemo() {
 
   return (
     <DemoShell
-      title="zoomScale={[min, max]} — scroll or pinch inside the frame"
+      title="zoomScale={[min, max]}"
       controls={
         <>
           <Slider label="min zoom" value={min} min={0.1} max={1} step={0.1} onChange={setMin} />
           <Slider label="max zoom" value={max} min={1} max={10} step={0.5} onChange={setMax} />
-          <span className="text-xs font-semibold text-slate-300">
+          <span className="text-sm font-medium text-ink">
             current zoom{" "}
-            <code className="rounded bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[11px] text-cyan-300">
-              {zoom.toFixed(2)}×
-            </code>
+            <span className="font-mono text-[0.8125rem] tabular-nums text-muted">{zoom.toFixed(2)}×</span>
           </span>
         </>
       }
@@ -318,7 +328,7 @@ export function AmbientAlphaTargetDemo() {
 
   return (
     <DemoShell
-      title="ambientAlphaTarget={value} — 0 settles, higher floats"
+      title="ambientAlphaTarget={value}"
       controls={
         <Slider label="ambientAlphaTarget" value={ambient} min={0} max={0.15} step={0.01} onChange={setAmbient} />
       }
@@ -359,20 +369,18 @@ export function SimulationDemo() {
       controls={
         <>
           <DemoButton onClick={() => simRef.current?.alpha(1).restart()}>
-            Reheat — alpha(1).restart()
+            alpha(1).restart()
           </DemoButton>
-          <DemoButton onClick={() => simRef.current?.stop()}>Freeze — stop()</DemoButton>
-          <span className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+          <DemoButton onClick={() => simRef.current?.stop()}>stop()</DemoButton>
+          <span className="flex items-center gap-2 text-sm font-medium text-ink">
             alpha
-            <span className="h-1.5 w-28 overflow-hidden rounded-full bg-slate-700">
+            <span className="h-1.5 w-28 overflow-hidden rounded-sm bg-sunken">
               <span
-                className="block h-full rounded-full bg-gradient-to-r from-indigo-400 to-cyan-400 transition-[width]"
+                className="block h-full bg-accent"
                 style={{ width: `${Math.min(alpha, 1) * 100}%` }}
               />
             </span>
-            <code className="rounded bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[11px] text-indigo-300">
-              {alpha.toFixed(3)}
-            </code>
+            <span className="font-mono text-[0.8125rem] tabular-nums text-muted">{alpha.toFixed(3)}</span>
           </span>
         </>
       }
@@ -381,7 +389,6 @@ export function SimulationDemo() {
         nodes={clusterNodes}
         links={clusterLinks}
         charge={-220}
-        ambient={0}
         graphProps={graphProps}
         className="h-full w-full"
       />

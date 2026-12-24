@@ -16,23 +16,20 @@ export function DemoShell({
   height?: number;
 }) {
   return (
-    <div className="my-6 overflow-hidden rounded-xl border border-slate-700/60 bg-[#0d1019]">
-      <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2.5">
-        <span className="font-mono text-xs text-slate-400">{title}</span>
-        <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-          Live
-        </span>
-      </div>
+    <figure className="mx-0 my-8 overflow-hidden rounded-lg border border-solid border-line bg-surface">
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-0 border-b border-solid border-line px-4 py-3">
+        <code className="!bg-transparent !p-0 font-mono text-[0.8125rem] text-ink">{title}</code>
+        <span className="text-[0.8125rem] text-muted">Drag a node. Ctrl or ⌘ + scroll to zoom.</span>
+      </figcaption>
       {controls && (
-        <div className="flex flex-wrap items-end gap-x-8 gap-y-4 border-b border-slate-800 bg-[#11141d] px-4 py-4">
+        <div className="flex flex-wrap items-end gap-x-10 gap-y-4 border-0 border-b border-solid border-line px-4 py-4">
           {controls}
         </div>
       )}
-      <div className="dgr-dot-grid flex w-full" style={{ height }}>
+      <div className="flex w-full" style={{ height }}>
         {children}
       </div>
-    </div>
+    </figure>
   );
 }
 
@@ -52,12 +49,10 @@ export function Slider({
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="flex min-w-[200px] flex-col gap-1.5">
-      <span className="flex items-baseline justify-between text-xs font-semibold text-slate-300">
+    <label className="flex min-w-[200px] flex-1 flex-col">
+      <span className="flex items-baseline justify-between text-sm font-medium text-ink">
         {label}
-        <code className="rounded bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[11px] text-indigo-300">
-          {value}
-        </code>
+        <span className="font-mono text-[0.8125rem] tabular-nums text-muted">{value}</span>
       </span>
       <input
         type="range"
@@ -66,7 +61,7 @@ export function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-700 accent-indigo-400"
+        className="dgr-range"
       />
     </label>
   );
@@ -82,12 +77,12 @@ export function Toggle({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-300">
+    <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-ink">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 cursor-pointer accent-indigo-400"
+        className="h-4 w-4 cursor-pointer accent-[var(--dgr-accent)]"
       />
       {label}
     </label>
@@ -105,7 +100,7 @@ export function DemoButton({
     <button
       type="button"
       onClick={onClick}
-      className="cursor-pointer rounded-lg border border-indigo-400/40 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-semibold text-indigo-300 transition hover:border-indigo-400/80 hover:bg-indigo-500/20"
+      className="cursor-pointer rounded-md border border-solid border-line-strong bg-surface px-3 py-2 font-mono text-[0.8125rem] text-ink hover:border-ink"
     >
       {children}
     </button>

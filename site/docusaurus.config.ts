@@ -1,10 +1,24 @@
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
-import { themes as prismThemes } from "prism-react-renderer";
+import type { PrismTheme } from "prism-react-renderer";
+
+/** Uses the site's CSS variables, so one theme covers light and dark. */
+const prismTheme: PrismTheme = {
+  plain: { color: "var(--dgr-ink)", backgroundColor: "var(--dgr-surface)" },
+  styles: [
+    { types: ["comment"], style: { color: "var(--dgr-muted)" } },
+    { types: ["keyword", "tag", "selector"], style: { color: "var(--dgr-accent)" } },
+    { types: ["string", "attr-value", "char"], style: { color: "var(--dgr-teal)" } },
+    { types: ["number", "boolean", "constant"], style: { color: "var(--dgr-amber)" } },
+    { types: ["punctuation", "operator"], style: { color: "var(--dgr-muted)" } },
+    // JSX expressions are nested inside the tag token and would inherit its color
+    { types: ["script", "plain-text", "attr-name"], style: { color: "var(--dgr-ink)" } },
+  ],
+};
 
 const config: Config = {
   title: "d3-graph-react",
-  tagline: "Beautiful force-directed graphs for React, powered by D3",
+  tagline: "Force-directed graphs for React",
   url: "https://somebodyawesome-dev.github.io",
   baseUrl: "/d3-graph-react/",
   onBrokenLinks: "throw",
@@ -13,26 +27,11 @@ const config: Config = {
   projectName: "d3-graph-react",
   trailingSlash: false,
 
-  headTags: [
-    {
-      tagName: "link",
-      attributes: { rel: "preconnect", href: "https://fonts.googleapis.com" },
-    },
-    {
-      tagName: "link",
-      attributes: {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
-        crossorigin: "anonymous",
-      },
-    },
-    {
-      tagName: "link",
-      attributes: {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap",
-      },
-    },
+  themes: [
+    [
+      "@easyops-cn/docusaurus-search-local",
+      { hashed: true, indexBlog: false, searchBarShortcutHint: false },
+    ],
   ],
 
   markdown: {
@@ -43,54 +42,35 @@ const config: Config = {
   themeConfig: {
     image: "img/social-card.png",
     metadata: [
+      { name: "theme-color", content: "#fafbfc", media: "(prefers-color-scheme: light)" },
+      { name: "theme-color", content: "#0d0f13", media: "(prefers-color-scheme: dark)" },
+      { property: "og:site_name", content: "d3-graph-react" },
       {
-        name: "keywords",
-        content:
-          "react, d3, d3-force, graph, network, visualization, force-directed, typescript",
+        property: "og:image:alt",
+        content: "d3-graph-react: force-directed graphs for React, next to a graph of D3's modules",
       },
-      { name: "theme-color", content: "#0a0c12" },
     ],
-    colorMode: {
-      defaultMode: "dark",
-      disableSwitch: true,
-      respectPrefersColorScheme: false,
-    },
+    colorMode: { respectPrefersColorScheme: true },
     navbar: {
-      style: "dark",
       title: "d3-graph-react",
-      hideOnScroll: false,
-      logo: {
-        alt: "d3-graph-react logo",
-        src: "img/logo.svg",
-      },
+      logo: { alt: "", src: "img/mark.svg", srcDark: "img/mark-dark.svg", width: 28, height: 28 },
       items: [
         {
           to: "docs/Introduction",
-          activeBasePath: "docs",
           label: "Docs",
           position: "left",
+          activeBaseRegex: "docs/(Introduction|Installation|QuickStart)",
         },
-        {
-          to: "docs/Playground",
-          label: "Playground",
-          position: "left",
-        },
-        {
-          href: "https://www.npmjs.com/package/d3-graph-react",
-          label: "npm",
-          position: "right",
-          className: "navbar__link--npm navbar__link--external",
-        },
+        { to: "docs/Props/overview", label: "API", position: "left", activeBaseRegex: "docs/Props" },
+        { to: "docs/Playground", label: "Playground", position: "left" },
         {
           href: "https://github.com/somebodyawesome-dev/d3-graph-react",
           label: "GitHub",
           position: "right",
-          className: "navbar__link--github",
         },
       ],
     },
     footer: {
-      style: "dark",
       links: [
         {
           title: "Documentation",
@@ -129,11 +109,11 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} somebodyawesome-dev — released under the MIT License.`,
+      copyright: `Copyright © ${new Date().getFullYear()} somebodyawesome-dev. MIT License.`,
     },
     prism: {
-      theme: prismThemes.oneDark,
-      darkTheme: prismThemes.oneDark,
+      theme: prismTheme,
+      darkTheme: prismTheme,
       additionalLanguages: ["bash", "json"],
     },
   } satisfies Preset.ThemeConfig,
@@ -145,8 +125,10 @@ const config: Config = {
         docs: {
           sidebarPath: require.resolve("./sidebars.ts"),
           breadcrumbs: true,
+          editUrl: "https://github.com/somebodyawesome-dev/d3-graph-react/edit/main/site/",
         },
         blog: false,
+        sitemap: { ignorePatterns: ["**/search"] },
         theme: {
           customCss: require.resolve("./src/css/custom.css"),
         },

@@ -53,7 +53,6 @@ const DepartmentNode = ({ node }: { node: any }) => {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        border: "2px solid white",
         borderRadius: isOval ? "50% / 30%" : "50%",
         fontSize: "2rem",
         padding: "10px",
