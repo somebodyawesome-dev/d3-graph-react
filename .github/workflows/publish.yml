@@ -35,7 +35,8 @@ jobs:
 
       - name: Create Release Pull Request or Publish
         id: changesets
-        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        # stay on v1: v2 needs changesets CLI v3, renames these inputs and ignores NPM_TOKEN
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
         with:
           # run without a shell, so no `cd ... &&` here
           publish: yarn workspace d3-graph-react run release

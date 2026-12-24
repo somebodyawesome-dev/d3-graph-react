@@ -7,3 +7,7 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    ignore:
+      # v2 breaks publish.yml, see the comment there
+      - dependency-name: changesets/action
+        update-types: ["version-update:semver-major"]
