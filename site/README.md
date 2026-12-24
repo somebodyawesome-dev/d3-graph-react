@@ -6,7 +6,10 @@ This website is built using [Docusaurus](https://docusaurus.io/), a modern stati
 
 ```
 $ yarn
+$ (cd ../package && yarn build)
 ```
+
+The site uses the library from `../package`: build it again after changing it.
 
 ### Local Development
 
