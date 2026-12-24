@@ -21,13 +21,17 @@ const team = {
 };
 
 export const TeamGraph = () => (
-  <Graph
-    graph={team}
-    chargeForce={{ strength: -200 }}
-    NodeComponent={({ node }) => (
-      <span className="pill">{node.name}</span>
-    )}
-  />
+  <div style={{ height: 500, display: "flex" }}>
+    <Graph
+      graph={team}
+      chargeForce={{ strength: -200 }}
+      linkForce={{ length: 120, strength: 1 }}
+      gravityForce={{ strength: 0.06, center_x: 250, center_y: 250 }}
+      NodeComponent={({ node }) => (
+        <span className="pill">{node.name}</span>
+      )}
+    />
+  </div>
 );`;
 
 const demoNodes: LiveNode[] = [

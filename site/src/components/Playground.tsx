@@ -61,12 +61,12 @@ function Playground() {
   const [zoomMin, setZoomMin] = useState(0.5);
   const [zoomMax, setZoomMax] = useState(8);
   const [draggable, setDraggable] = useState(true);
-  const [linkLength, setLinkLength] = useState(DATASET_TUNING.theoffice.linkLength);
-  const [linkStrength, setLinkStrength] = useState(DATASET_TUNING.theoffice.linkStrength);
-  const [gravityStrength, setGravityStrength] = useState(
+  const [linkLength, setLinkLength] = useState<number>(DATASET_TUNING.theoffice.linkLength);
+  const [linkStrength, setLinkStrength] = useState<number>(DATASET_TUNING.theoffice.linkStrength);
+  const [gravityStrength, setGravityStrength] = useState<number>(
     DATASET_TUNING.theoffice.gravityStrength
   );
-  const [chargeStrength, setChargeStrength] = useState(
+  const [chargeStrength, setChargeStrength] = useState<number>(
     DATASET_TUNING.theoffice.chargeStrength
   );
 
@@ -81,7 +81,7 @@ function Playground() {
 
   // keep the gravity center in the middle of the viewport at any size
   const viewportRef = useRef<HTMLDivElement>(null);
-  const [center, setCenter] = useState<[number, number]>([350, 280]);
+  const [center, setCenter] = useState<[number, number] | null>(null);
   const centerRef = useRef(center);
   centerRef.current = center;
 
@@ -144,6 +144,7 @@ function Playground() {
       <div className="flex flex-col border-b border-slate-800 px-5 py-5 lg:w-80 lg:shrink-0 lg:border-b-0 lg:border-r">
         <SectionTitle>Dataset</SectionTitle>
         <select
+          aria-label="Dataset"
           className="w-full cursor-pointer rounded-lg border border-slate-700 bg-[#11141d] px-3 py-2 text-sm text-slate-200 outline-none transition focus:border-indigo-400/60"
           value={selectedExample}
           onChange={(e) => switchExample(e.target.value as keyof typeof DATASET_TUNING)}
@@ -189,39 +190,41 @@ function Playground() {
 
       {/* Graph viewport */}
       <div ref={viewportRef} className="dgr-dot-grid flex h-[70dvh] w-full">
-        <Graph
-          key={selectedExample}
-          containerId="playground-graph"
-          graph={example.graph}
-          isNodeDraggable={draggable}
-          linkForce={{ length: linkLength, strength: linkStrength }}
-          zoomScale={[zoomMin, zoomMax]}
-          gravityForce={{ center_x: center[0], center_y: center[1], strength: gravityStrength }}
-          chargeForce={{ strength: chargeStrength }}
-          NodeComponent={example.NodeComponent}
-          LinkComponent={example.LinkComponent}
-          onSimulationCreated={(simulation) => {
-            const [cx, cy] = centerRef.current;
-            const tuning = DATASET_TUNING[selectedExample];
-            // keep nodes from overlapping — the props don't expose a
-            // collision force, so register it on the raw simulation
-            simulation.force("collide", forceCollide(tuning.collideRadius) as any);
-            // gravityForce (forceCenter) only recenters the mean, so charge
-            // would push the disconnected clusters offscreen; forceX/forceY
-            // actually pull every node back toward the middle
-            simulation.force("x", forceX(cx).strength(0.06) as any);
-            simulation.force("y", forceY(cy).strength(0.06) as any);
-            // scatter initial positions in a spiral around the center so the
-            // graph doesn't fly in from the top-left corner
-            const simNodes = simulation.nodes();
-            simNodes.forEach((node: any, index: number) => {
-              const angle = index * 2.4; // golden angle, evenly fills the disc
-              const radius = 30 + 26 * Math.sqrt(index);
-              node.x = cx + Math.cos(angle) * radius;
-              node.y = cy + Math.sin(angle) * radius;
-            });
-          }}
-        />
+        {center && (
+          <Graph
+            key={selectedExample}
+            containerId="playground-graph"
+            graph={example.graph}
+            isNodeDraggable={draggable}
+            linkForce={{ length: linkLength, strength: linkStrength }}
+            zoomScale={[zoomMin, zoomMax]}
+            gravityForce={{ center_x: center[0], center_y: center[1], strength: gravityStrength }}
+            chargeForce={{ strength: chargeStrength }}
+            NodeComponent={example.NodeComponent}
+            LinkComponent={example.LinkComponent}
+            onSimulationCreated={(simulation) => {
+              const [cx, cy] = centerRef.current!;
+              const tuning = DATASET_TUNING[selectedExample];
+              // keep nodes from overlapping — the props don't expose a
+              // collision force, so register it on the raw simulation
+              simulation.force("collide", forceCollide(tuning.collideRadius) as any);
+              // gravityForce (forceCenter) only recenters the mean, so charge
+              // would push the disconnected clusters offscreen; forceX/forceY
+              // actually pull every node back toward the middle
+              simulation.force("x", forceX(cx).strength(0.06) as any);
+              simulation.force("y", forceY(cy).strength(0.06) as any);
+              // scatter initial positions in a spiral around the center so the
+              // graph doesn't fly in from the top-left corner
+              const simNodes = simulation.nodes();
+              simNodes.forEach((node: any, index: number) => {
+                const angle = index * 2.4; // golden angle, evenly fills the disc
+                const radius = 30 + 26 * Math.sqrt(index);
+                node.x = cx + Math.cos(angle) * radius;
+                node.y = cy + Math.sin(angle) * radius;
+              });
+            }}
+          />
+        )}
       </div>
     </div>
   );

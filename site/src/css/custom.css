@@ -523,3 +523,12 @@ body {
   background: var(--dgr-cyan);
   box-shadow: 0 0 10px rgba(34, 211, 238, 0.9);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-pulse {
+    animation: none;
+  }
+}

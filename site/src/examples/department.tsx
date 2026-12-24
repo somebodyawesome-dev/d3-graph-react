@@ -12,17 +12,17 @@ interface Link {
 }
 
 const nodes: Node[] = [
-  { id: 0, name: "Product Owner", type: "main", size: 140, color: "#FFD788" },
-  { id: 1, name: "Dev Team", type: "department", size: 110, color: "#1e90ff" },
+  { id: 0, name: "Product Owner", type: "main", size: 140, color: "#b45309" },
+  { id: 1, name: "Dev Team", type: "department", size: 110, color: "#1d4ed8" },
   { id: 2, name: "QA Team", type: "department", size: 110, color: "#9c27b0" },
-  { id: 3, name: "DevOps Team", type: "department", size: 110, color: "#4db6ac" },
-  { id: 4, name: "Frontend Dev", type: "team", size: 90, color: "#ffcc00" },
-  { id: 5, name: "Backend Dev", type: "team", size: 90, color: "#ff7043" },
-  { id: 6, name: "Mobile Dev", type: "team", size: 90, color: "#26a69a" },
+  { id: 3, name: "DevOps Team", type: "department", size: 110, color: "#0f766e" },
+  { id: 4, name: "Frontend Dev", type: "team", size: 90, color: "#a16207" },
+  { id: 5, name: "Backend Dev", type: "team", size: 90, color: "#c2410c" },
+  { id: 6, name: "Mobile Dev", type: "team", size: 90, color: "#00796b" },
   { id: 7, name: "Automated Testing", type: "team", size: 90, color: "#ab47bc" },
   { id: 8, name: "Manual Testing", type: "team", size: 90, color: "#8e24aa" },
-  { id: 9, name: "CI/CD", type: "team", size: 90, color: "#78909c" },
-  { id: 10, name: "Infrastructure", type: "team", size: 90, color: "#ff1744" },
+  { id: 9, name: "CI/CD", type: "team", size: 90, color: "#546e7a" },
+  { id: 10, name: "Infrastructure", type: "team", size: 90, color: "#d50000" },
 ];
 
 const links: Link[] = [
