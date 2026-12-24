@@ -1,31 +1,48 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { Graph } from "d3-graph-react";
+import { forceX, forceY } from "d3-force";
 
 export type LiveNode = {
   id: number;
   label?: string;
-  cyan?: boolean;
+  /** draws the dot in the second data color */
+  alt?: boolean;
 };
 
 export type LiveLink = { source: number; target: number };
 
-const GraphNode = ({ node }: { node: LiveNode }) =>
-  node.label ? (
-    <div className={`dgr-node ${node.cyan ? "dgr-node--cyan" : ""}`}>
-      <span className="dgr-node__dot" />
-      {node.label}
-    </div>
-  ) : (
-    <div
-      style={{
-        width: 10,
-        height: 10,
-        borderRadius: "50%",
-        background: "rgba(148, 163, 184, 0.55)",
-        boxShadow: "0 0 8px rgba(148, 163, 184, 0.45)",
-      }}
-    />
-  );
+const GraphNode = ({ node }: { node: LiveNode }) => (
+  <div className={`dgr-node ${node.alt ? "dgr-node--alt" : ""}`}>
+    <span className="dgr-node__dot" />
+    {node.label}
+  </div>
+);
+
+/**
+ * d3-zoom captures every wheel and touch, which traps page scrolling inside an
+ * embedded graph. Only let a gesture through when it is clearly meant for the
+ * graph: ctrl/⌘ + wheel, two fingers, or a finger on a node.
+ */
+export function useScrollSafeGestures(ref: RefObject<HTMLElement>, zoomable = true) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!zoomable || !(event.ctrlKey || event.metaKey)) event.stopPropagation();
+    };
+    const onTouchStart = (event: TouchEvent) => {
+      const onNode = (event.target as Element).closest(".node");
+      if (!onNode && (!zoomable || event.touches.length < 2)) event.stopPropagation();
+    };
+    const options = { capture: true, passive: true };
+    el.addEventListener("wheel", onWheel, options);
+    el.addEventListener("touchstart", onTouchStart, options);
+    return () => {
+      el.removeEventListener("wheel", onWheel, options);
+      el.removeEventListener("touchstart", onTouchStart, options);
+    };
+  }, [ref, zoomable]);
+}
 
 const GraphLink = ({
   sourceNode,
@@ -48,7 +65,7 @@ const GraphLink = ({
       y1={sourceNode.y + sh / 2}
       x2={targetNode.x + tw / 2}
       y2={targetNode.y + th / 2}
-      stroke="rgba(129, 140, 248, 0.35)"
+      stroke="var(--dgr-edge)"
       strokeWidth={1.25}
     />
   );
@@ -63,14 +80,23 @@ type LiveGraphProps = {
   linkStrength?: number;
   gravityStrength?: number;
   ambient?: number;
+  /** Pulls every node toward the center, so unlinked nodes stay in view. */
+  pull?: number;
+  /** Horizontal center as a fraction of the width, to leave room for text. */
+  centerX?: number;
+  /** Rendered node width: positions are top-left corners, so centering needs it. */
+  nodeWidth?: number;
+  zoomable?: boolean;
+  /** Accessible summary of what the graph shows. */
+  label?: string;
   /** Extra props forwarded verbatim to <Graph /> — memoize object values. */
   graphProps?: Record<string, any>;
 };
 
 /**
  * Self-measuring live graph: keeps the simulation's gravity centered on the
- * container regardless of its rendered size, and only mounts the graph on the
- * client once dimensions are known.
+ * container regardless of its rendered size, and only mounts the graph once it
+ * scrolls into view, so the layout settles in front of the reader.
  */
 export default function LiveGraph({
   nodes,
@@ -80,34 +106,62 @@ export default function LiveGraph({
   linkLength = 110,
   linkStrength = 0.6,
   gravityStrength = 0.07,
-  ambient,
+  ambient = 0,
+  pull = 0,
+  centerX = 0.5,
+  nodeWidth = 70,
+  zoomable = true,
+  label,
   graphProps,
 }: LiveGraphProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [center, setCenter] = useState<[number, number] | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
   const centerRef = useRef(center);
   centerRef.current = center;
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    const update = () =>
-      setCenter([el.clientWidth / 2, el.clientHeight / 2]);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+    const resize = new ResizeObserver(() =>
+      setCenter([el.clientWidth * centerX - nodeWidth / 2, el.clientHeight / 2])
+    );
+    const reveal = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        reveal.disconnect();
+        resize.observe(el);
+      },
+      { threshold: 0.15 }
+    );
+    reveal.observe(el);
+    return () => {
+      reveal.disconnect();
+      resize.disconnect();
+    };
+  }, [centerX, nodeWidth]);
+
+  useScrollSafeGestures(containerRef, zoomable);
 
   const { onSimulationCreated: userOnSimulationCreated, ...restGraphProps } =
     graphProps ?? {};
+
+  const simulationRef = useRef<any>(null);
+  useEffect(() => {
+    const simulation = simulationRef.current;
+    if (!simulation || !center || !pull) return;
+    // pull harder along the short side, so the layout takes the container's shape
+    const halfWidth = Math.max(1, Math.min(center[0], center[0] / centerX - center[0]));
+    const ratio = Math.min(2.5, Math.max(0.5, center[1] / halfWidth));
+    simulation.force("x", forceX(center[0]).strength(pull * ratio));
+    simulation.force("y", forceY(center[1]).strength(pull / ratio));
+    simulation.alpha(1).restart();
+  }, [center, centerX, pull]);
 
   // the library seeds nodes near the origin; scatter them around the
   // container center instead so the graph never flies in from a corner
   const handleSimulationCreated = useMemo(
     () => (simulation: any) => {
+      simulationRef.current = simulation;
       const [cx, cy] = centerRef.current ?? [0, 0];
       const simNodes = simulation.nodes();
       simNodes.forEach((node: any, index: number) => {
@@ -136,7 +190,13 @@ export default function LiveGraph({
   );
 
   return (
-    <div ref={containerRef} className={className} style={{ display: "flex" }}>
+    <div
+      ref={containerRef}
+      className={className}
+      style={{ display: "flex" }}
+      role={label ? "group" : undefined}
+      aria-label={label}
+    >
       {gravity && (
         <Graph
           graph={graph}
@@ -145,7 +205,7 @@ export default function LiveGraph({
           chargeForce={chargeForce}
           linkForce={linkForce}
           gravityForce={gravity}
-          ambientAlphaTarget={ambient ?? (reducedMotion ? 0 : 0.04)}
+          ambientAlphaTarget={ambient}
           zoomScale={[0.4, 4]}
           onSimulationCreated={handleSimulationCreated}
           {...restGraphProps}
