@@ -9,6 +9,8 @@
     "lib/**/*"
   ],
   "dependencies": {
+    "@types/d3-force": "^3.0.4",
+    "@types/d3-zoom": "^3.0.3",
     "d3-drag": "^3.0.0",
     "d3-force": "^3.0.0",
     "d3-selection": "^3.0.0",
@@ -22,7 +24,7 @@
     "prepare": "yarn run build",
     "prepublishOnly": "yarn run lint",
     "preversion": "yarn run lint",
-    "publish": "yarn run build && changeset publish"
+    "release": "yarn run build && changeset publish"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
@@ -36,8 +38,6 @@
     "@rollup/plugin-replace": "^5.0.7",
     "@rollup/plugin-terser": "^1.1.0",
     "@types/d3-drag": "^3.0.2",
-    "@types/d3-force": "^3.0.4",
-    "@types/d3-zoom": "^3.0.3",
     "@types/node": "^20.3.3",
     "@types/react": "^18.3.4",
     "@types/rollup-plugin-peer-deps-external": "^2.2.6",
