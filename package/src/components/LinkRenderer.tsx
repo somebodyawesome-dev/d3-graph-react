@@ -16,6 +16,8 @@ export const LinkRenderer = <L extends Link>({
   <>
     {simLinks.map((val, index) => {
       const link = links[index];
+      // simulation state lags one render behind a graph that just shrank
+      if (!link) return null;
       // endpoints stay raw indices when they reference a missing node
       if (typeof val.source !== 'object' || typeof val.target !== 'object') return null;
       const sourceNode = val.source;

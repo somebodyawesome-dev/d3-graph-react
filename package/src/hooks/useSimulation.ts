@@ -1,6 +1,6 @@
 import { drag as d3Drag, D3DragEvent, SubjectPosition } from 'd3-drag';
 import { Simulation, SimulationLinkDatum, forceCenter, forceLink, forceManyBody, forceSimulation } from 'd3-force';
-import { createRef, useEffect, useReducer, useRef, useState } from 'react';
+import { createRef, RefObject, useEffect, useReducer, useRef, useState } from 'react';
 import { GraphType, Link, Node, NodeType } from '../Graph';
 import { useAwesomeEffect } from '../useAwesomeEffect';
 import { useSelectorsContext } from './useSelectorProvider';
@@ -22,16 +22,16 @@ export function useSimulation<N extends Node, L extends Link>({
   ambientAlphaTarget?: number;
   onSimulationCreated?: (simulation: Simulation<NodeType, SimulationLinkDatum<NodeType>>) => void;
 }) {
-  const [, forceUpdate] = useReducer((x) => !x, false);
+  const [, forceUpdate] = useReducer((x: number) => x + 1, 0);
   const { nodes, links } = graph;
 
   const [simulation, setSimulation] = useState<Simulation<NodeType, SimulationLinkDatum<NodeType>> | null>(null);
   const [simulationNodes, setSimulationNodes] = useState<NodeType[]>([]);
   const [simulationLinks, setSimulationLinks] = useState<SimulationLinkDatum<NodeType>[]>([]);
-  // create array of reference  to hold nodes references
-  const refHolder = useRef(nodes.map((_) => createRef<HTMLDivElement>()));
+  // one ref per node, filled by the effect that creates the simulation
+  const refHolder = useRef<RefObject<HTMLDivElement>[]>([]);
   const { current: nodeRefs } = refHolder;
-  const { svgSelector } = useSelectorsContext();
+  const { gSelector } = useSelectorsContext();
 
   // refs so inline callbacks/values from consumers don't re-trigger effects
   const ambientAlphaTargetRef = useRef(ambientAlphaTarget);
@@ -70,13 +70,16 @@ export function useSimulation<N extends Node, L extends Link>({
       sim.on('tick', null);
       sim.stop();
     };
-  }, [graph]);
+    // only what the simulation consumes: payload edits must not reset the layout,
+    // and hashing whole payloads on every tick is too slow for large graphs
+  }, [nodes.map((node) => node.id), links.map((link) => [link.source, link.target])]);
 
   // refs attach during the commit that rendered the new nodes; re-render once
-  // so links can measure node dimensions even when the simulation is idle
+  // so links can measure node dimensions even when the simulation is idle.
+  // graph is a dep because a payload edit can resize nodes
   useEffect(() => {
     if (simulationNodes.length) forceUpdate();
-  }, [simulationNodes]);
+  }, [simulationNodes, graph]);
 
   useEffect(() => {
     if (!simulation) return;
@@ -87,7 +90,8 @@ export function useSimulation<N extends Node, L extends Link>({
   useEffect(() => {
     if (!isNodeDraggable || !simulation || simulationNodes.length === 0) return;
 
-    const selector = svgSelector().selectAll<SVGGElement, NodeType>('.node');
+    // direct children only: a custom NodeComponent may use the .node class too
+    const selector = gSelector().selectChildren<SVGGElement, NodeType>('.node');
 
     function handleDragStart(ev: D3DragEvent<SVGGElement, NodeType, SubjectPosition>) {
       if (!ev.active) simulation!.alphaTarget(Math.max(0.3, ambientAlphaTargetRef.current)).restart();
@@ -115,17 +119,15 @@ export function useSimulation<N extends Node, L extends Link>({
     return () => {
       selector.on('.drag', null);
     };
-  }, [isNodeDraggable, svgSelector, simulation, simulationNodes]);
+  }, [isNodeDraggable, gSelector, simulation, simulationNodes]);
 
   // primitive deps: consumers commonly pass inline force objects on every
   // render, so depending on object identity would re-run these every frame
   const chargeStrength = chargeForce?.strength;
   useEffect(() => {
     if (!simulation) return;
-    if (chargeStrength === undefined) {
-      simulation.force('charge', null);
-      return;
-    }
+    // never clear here: the force may have been set through onSimulationCreated
+    if (chargeStrength === undefined) return;
     simulation.force('charge', forceManyBody().strength(chargeStrength));
     simulation.alpha(1).restart();
     return () => {
@@ -138,10 +140,7 @@ export function useSimulation<N extends Node, L extends Link>({
   const gravityCenterY = gravityForce?.center_y;
   useEffect(() => {
     if (!simulation) return;
-    if (gravityStrength === undefined || gravityCenterX === undefined || gravityCenterY === undefined) {
-      simulation.force('center', null);
-      return;
-    }
+    if (gravityStrength === undefined || gravityCenterX === undefined || gravityCenterY === undefined) return;
     simulation.force('center', forceCenter(gravityCenterX, gravityCenterY).strength(gravityStrength));
     simulation.alpha(1).restart();
     return () => {
@@ -153,17 +152,15 @@ export function useSimulation<N extends Node, L extends Link>({
   const linkLength = linkForce?.length;
   useEffect(() => {
     if (!simulation) return;
-    if (linkStrength === undefined || linkLength === undefined) {
-      simulation.force('link', null);
-      return;
-    }
+    if (linkStrength === undefined || linkLength === undefined) return;
     simulation.force(
       'link',
       forceLink<NodeType, SimulationLinkDatum<NodeType>>()
         .id((d) => d.index)
         .strength(linkStrength)
         .distance(linkLength)
-        .links(simulationLinks),
+        // forceLink throws on endpoints that reference a missing node
+        .links(simulationLinks.filter((l) => typeof l.source === 'object' && typeof l.target === 'object')),
     );
     simulation.alpha(1).restart();
     return () => {

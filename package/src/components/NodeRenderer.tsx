@@ -15,6 +15,8 @@ export const NodeRenderer = <N extends Node>({
   <>
     {simNodes.map((val, index) => {
       const node = nodes[val.index];
+      // simulation state lags one render behind a graph that just shrank
+      if (!node) return null;
       return (
         <ForignObjectWrapper key={`node-${index}`} ref={nodeRefs[index]} node={val}>
           {NodeComponent && <NodeComponent node={node} />}

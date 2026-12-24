@@ -38,6 +38,22 @@ describe('<Graph /> drag interaction', () => {
     expect(datum.fy).toBeNull();
   });
 
+  it('drags the right node when a custom component also uses the "node" class', () => {
+    const cap = createSimCapture();
+    const { container } = render(
+      <Graph
+        graph={sampleGraph()}
+        NodeComponent={() => <div className="node" />}
+        onSimulationCreated={cap.captureAndStop}
+      />,
+    );
+    dragStart(container.querySelectorAll('g.node')[1], 0, 0);
+    dragMove(20, 20);
+    expect(cap.current.nodes().map((n) => n.fy)).toEqual([undefined, 20, undefined]);
+    dragEnd(20, 20);
+    act(() => cap.current.stop());
+  });
+
   it('reheats the simulation on drag start and cools it back down on drag end', () => {
     const cap = createSimCapture();
     const { container } = render(
