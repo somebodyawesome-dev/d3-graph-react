@@ -64,9 +64,16 @@ const config: Config = {
         { to: "docs/Props/overview", label: "API", position: "left", activeBaseRegex: "docs/Props" },
         { to: "docs/Playground", label: "Playground", position: "left" },
         {
+          href: "https://www.npmjs.com/package/d3-graph-react",
+          label: "npm",
+          position: "right",
+          className: "dgr-icon dgr-icon--npm",
+        },
+        {
           href: "https://github.com/somebodyawesome-dev/d3-graph-react",
           label: "GitHub",
           position: "right",
+          className: "dgr-icon dgr-icon--github",
         },
       ],
     },

@@ -25,6 +25,7 @@ export default function Home() {
         description: DESCRIPTION,
         url,
         codeRepository: "https://github.com/somebodyawesome-dev/d3-graph-react",
+        sameAs: "https://www.npmjs.com/package/d3-graph-react",
         programmingLanguage: "TypeScript",
         runtimePlatform: "React",
         license: "https://opensource.org/licenses/MIT",

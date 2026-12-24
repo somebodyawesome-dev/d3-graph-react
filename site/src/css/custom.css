@@ -183,6 +183,29 @@ pre {
   display: none;
 }
 
+/* masks, so the marks take the text color in both themes and on hover */
+.dgr-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dgr-icon::before {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+}
+
+.dgr-icon--npm::before {
+  mask: url("/img/npm-icon.svg") center / contain no-repeat;
+}
+
+.dgr-icon--github::before {
+  mask: url("/img/github-icon.svg") center / contain no-repeat;
+}
+
 .navbar-sidebar {
   background: var(--dgr-page);
 }
