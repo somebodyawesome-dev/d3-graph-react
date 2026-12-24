@@ -35,6 +35,8 @@ export default [
       peerDepsExternal(),
       typescript({
         tsconfig: './tsconfig.json',
+        // the plugin's default `*.ts+(|x)` glob no longer matches .tsx since picomatch 2.3.2
+        include: ['**/*.{ts,tsx}'],
       }),
       postCSS({
         extract: true,
