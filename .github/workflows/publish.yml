@@ -37,9 +37,8 @@ jobs:
         id: changesets
         uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
-          cwd: ./package
           # run without a shell, so no `cd ... &&` here
-          publish: yarn run release
+          publish: yarn workspace d3-graph-react run release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
