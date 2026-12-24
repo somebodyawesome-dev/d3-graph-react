@@ -4,42 +4,35 @@ on:
   push:
     branches:
       - main
-    
+
   pull_request:
-    paths-ignore: 
+    paths-ignore:
       - "site/**"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-package:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js and yarn
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 18.x
+          node-version: 22.x
           cache: "yarn"
 
-      - name: Get yarn cache directory path
-        id: yarn-cache-dir-path
-        run: echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT
-
-      - name: Cache yarn dependencies
-        uses: actions/cache@v3
-        id: yarn-cache
-        with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
-
-      # Install dependencies
       - name: Install Dependencies
         run: yarn install --frozen-lockfile --prefer-offline
 
-      # Lint and Build package
+      - name: Test
+        run: yarn test
+
       - name: Lint and Build package
         run: cd package && yarn run lint && yarn run build
