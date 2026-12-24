@@ -1,7 +1,7 @@
 ---
-title: ambientAlphaTarget
+title: "ambientAlphaTarget: keep the graph moving"
 sidebar_label: ambientAlphaTarget
-description: Keep the graph gently floating forever instead of settling to a standstill.
+description: "Keep a d3-force simulation gently running in React instead of letting it settle, and what that costs."
 ---
 
 import { AmbientAlphaTargetDemo } from "@site/src/components/demos/PropDemos";
@@ -33,7 +33,7 @@ Slide it to `0` and watch the graph freeze; nudge it up and it comes back to lif
 ## When to use it
 
 - **Landing pages and dashboards** — a slowly breathing graph reads as "live data" and draws
-  the eye (the hero on this site uses `0.04`).
+  the eye.
 
 :::warning Mind the CPU
 A non-zero value means the simulation ticks — and your nodes re-render — on every animation
