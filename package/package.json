@@ -1,6 +1,8 @@
 {
   "name": "d3-graph-react",
-  "version": "1.4.0",
+  "version": "1.4.1",
+  "description": "React component for interactive force-directed graphs, built on d3-force. Nodes and links are your own React components.",
+  "homepage": "https://somebodyawesome-dev.github.io/d3-graph-react/",
   "main": "./lib/cjs/index.js",
   "module": "./lib/esm/index.js",
   "types": "./lib/esm/index.d.ts",
@@ -55,8 +57,8 @@
     "typescript": "^5.5.4"
   },
   "peerDependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
   },
   "publishConfig": {
     "access": "public"
@@ -76,7 +78,7 @@
     "d3-force",
     "d3-zoom",
     "d3 selection",
-    "typscript"
+    "typescript"
   ],
   "repository": {
     "type": "git",
