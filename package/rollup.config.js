@@ -8,6 +8,17 @@ import postCSS from 'rollup-plugin-postcss';
 import typescript from 'rollup-plugin-typescript2';
 
 import pkg from './package.json';
+function injectImport() {
+  return {
+    name: 'inject-import',
+    renderChunk(code, _chunk, { format }) {
+      // Node resolves to the cjs file and cannot load css (SSR, vitest); bundlers still see the require
+      const importStatement =
+        format === 'cjs' ? `try{require('./index.css')}catch(e){}\n` : `import './index.css';\n`;
+      return importStatement + code;
+    },
+  };
+}
 export default [
   {
     input: 'src/index.ts',
@@ -21,8 +32,7 @@ export default [
         format: 'es',
       },
     ],
-    // 'smallest' drops side-effect-only imports, and the injected CSS is one
-    treeshake: { preset: 'smallest', moduleSideEffects: (id) => id.endsWith('.css') },
+    treeshake: 'smallest',
     plugins: [
       peerDepsExternal(),
       typescript({
@@ -32,14 +42,15 @@ export default [
         // keep test declarations out of the published package
         tsconfigOverride: { exclude: ['src/tests'] },
       }),
-      // injected from JS: a .css import in the output breaks plain Node (SSR, vitest)
       postCSS({
+        extract: true,
         minimize: true,
         // modules: false,
         extensions: ['.css'],
         inject: true,
         plugins: [require('tailwindcss'), require('autoprefixer')],
       }),
+      injectImport(),
       babel({
         babelHelpers: 'bundled',
         exclude: 'node_modules/**',
