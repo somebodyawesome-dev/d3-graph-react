@@ -88,6 +88,7 @@ export const TeamGraph = () => (
 | `chargeForce` | `{ strength }` | off | Node repulsion (negative) or attraction (positive). |
 | `isNodeDraggable` | `boolean` | `true` | Enables drag-and-drop on nodes. |
 | `ambientAlphaTarget` | `number` | `0` | Keeps the simulation gently floating instead of settling (`0.02–0.1` works well; costs permanent CPU). |
+| `instantLayout` | `boolean` | `false` | Computes the layout before the first paint instead of animating it. |
 | `onSimulationCreated` | `(simulation) => void` | — | Called once per simulation instance with the raw d3-force simulation. |
 | `containerId` / `containerClassName` / `svgClassName` | `string` | — | Styling hooks for the container div and svg. |
 

@@ -12,6 +12,7 @@ const PROPS: [string, string, string][] = [
   ["onZoom", "Runs on every zoom and pan.", "zoomScale#listening-to-zoom-events"],
   ["isNodeDraggable", "Turns dragging on or off.", "overview#isnodedraggable"],
   ["ambientAlphaTarget", "Keeps the graph gently moving.", "ambientAlphaTarget"],
+  ["instantLayout", "Shows the graph already settled.", "overview#instantlayout"],
   ["onSimulationCreated", "Hands you the d3-force simulation.", "onSimulationCreated"],
   ["svgClassName", "Styles the SVG. The container has its own.", "overview#styling-hooks"],
 ];
