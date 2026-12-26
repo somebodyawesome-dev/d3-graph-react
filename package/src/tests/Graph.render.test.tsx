@@ -9,6 +9,14 @@ describe('<Graph /> rendering', () => {
     expect(container.querySelectorAll('.node')).toHaveLength(3);
   });
 
+  it('gives nodes a non-empty foreignObject, since browsers do not paint a 0x0 one', () => {
+    const { container } = render(<Graph graph={{ nodes: [{ id: 'a' }], links: [] }} />);
+    const box = container.querySelector('foreignObject')!;
+    expect(Number(box.getAttribute('width'))).toBeGreaterThan(0);
+    expect(Number(box.getAttribute('height'))).toBeGreaterThan(0);
+    expect(box).toHaveStyle({ overflow: 'visible' });
+  });
+
   it('renders default links even when no linkForce is configured', () => {
     const cap = createSimCapture();
     const { container } = render(<Graph graph={sampleGraph()} onSimulationCreated={cap.captureAndStop} />);

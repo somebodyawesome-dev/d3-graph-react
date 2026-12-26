@@ -33,7 +33,8 @@ const ForignObjectWrapper = forwardRef<HTMLDivElement, { children?: ReactNode; n
         // cx={85} cy={32}
         transform={`translate(${x},${y})`}
       >
-        <foreignObject x="0" y="0" className="d3gr-w-fit d3gr-h-fit d3gr-overflow-visible">
+        {/* browsers skip painting a 0x0 foreignObject; the content overflows this 1px box */}
+        <foreignObject x="0" y="0" width={1} height={1} style={{ overflow: 'visible' }}>
           <div className="d3gr-w-min d3gr-flex" ref={ref}>
             {children ?? <DefaultNodeComponent name="Node" />}
           </div>
