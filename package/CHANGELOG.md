@@ -8,7 +8,7 @@
 
   - Nodes now render in Firefox. Graphs without links no longer look blank in Chrome.
   - React 19 is an accepted peer dependency, so `npm install` no longer stops with `ERESOLVE`.
-  - The bundle can be imported in plain Node, which fixes Vitest and server rendering with Vite. The styles are now injected from JavaScript, so `lib/*/index.css` is no longer published.
+  - The bundle can be imported in plain Node, which fixes Vitest and server rendering with Vite.
   - The npm page has a real description and links to the documentation.
 
 ## 1.4.0
