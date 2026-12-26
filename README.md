@@ -38,7 +38,7 @@ node and link is a component you control).
 npm install d3-graph-react
 ```
 
-All D3 dependencies are bundled. Requires `react` and `react-dom` ^18.2.
+All D3 dependencies are bundled. Requires `react` and `react-dom` 18.2 or later, including 19.
 
 ## Quick start
 
