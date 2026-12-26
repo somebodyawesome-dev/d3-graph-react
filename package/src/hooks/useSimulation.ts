@@ -1,9 +1,34 @@
 import { drag as d3Drag, D3DragEvent, SubjectPosition } from 'd3-drag';
 import { Simulation, SimulationLinkDatum, forceCenter, forceLink, forceManyBody, forceSimulation } from 'd3-force';
-import { createRef, RefObject, useEffect, useReducer, useRef, useState } from 'react';
+import {
+  createRef,
+  DependencyList,
+  EffectCallback,
+  RefObject,
+  useEffect,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import { GraphType, Link, Node, NodeType } from '../Graph';
 import { useAwesomeEffect } from '../useAwesomeEffect';
 import { useSelectorsContext } from './useSelectorProvider';
+
+// useLayoutEffect warns on the server
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+// React re-runs layout effects when a Suspense boundary hides and shows the
+// graph again. That must not reheat a settled layout, so only a real change of
+// the deps cleans up and runs the effect.
+function useSettledLayoutEffect(effect: EffectCallback, deps: DependencyList) {
+  const last = useRef<{ deps: DependencyList; cleanup: ReturnType<EffectCallback> }>();
+  useBrowserLayoutEffect(() => {
+    if (last.current?.deps.every((dep, i) => dep === deps[i])) return;
+    last.current?.cleanup?.();
+    last.current = { deps, cleanup: effect() };
+  }, deps);
+}
 
 export function useSimulation<N extends Node, L extends Link>({
   graph,
@@ -12,6 +37,7 @@ export function useSimulation<N extends Node, L extends Link>({
   chargeForce,
   isNodeDraggable,
   ambientAlphaTarget = 0,
+  instantLayout = false,
   onSimulationCreated,
 }: {
   graph: GraphType<N, L>['graph'];
@@ -20,6 +46,7 @@ export function useSimulation<N extends Node, L extends Link>({
   chargeForce?: { strength: number };
   isNodeDraggable?: boolean;
   ambientAlphaTarget?: number;
+  instantLayout?: boolean;
   onSimulationCreated?: (simulation: Simulation<NodeType, SimulationLinkDatum<NodeType>>) => void;
 }) {
   const [, forceUpdate] = useReducer((x: number) => x + 1, 0);
@@ -41,9 +68,13 @@ export function useSimulation<N extends Node, L extends Link>({
 
   useAwesomeEffect(() => {
     // map inputs to simulation nodes
-    // give nodes different coordination to prevent explosion
+    // nodes that were already there stay where they are, new ones get
+    // different coordinates to prevent explosion
+    const previous = new Map(simulationNodes.map((node) => [node.id, node] as const));
     const simNodes: NodeType[] = nodes.map((node, index) => {
-      return { index, id: node.id ?? index, x: index * 5, y: 0, vx: 0, vy: 0 };
+      const id = node.id ?? index;
+      const { x, y } = previous.get(id) ?? { x: index * 5, y: 0 };
+      return { index, id, x, y, vx: 0, vy: 0 };
     });
     setSimulationNodes(simNodes);
     // map inputs to simulation links, resolving endpoints to node objects
@@ -124,7 +155,7 @@ export function useSimulation<N extends Node, L extends Link>({
   // primitive deps: consumers commonly pass inline force objects on every
   // render, so depending on object identity would re-run these every frame
   const chargeStrength = chargeForce?.strength;
-  useEffect(() => {
+  useSettledLayoutEffect(() => {
     if (!simulation) return;
     // never clear here: the force may have been set through onSimulationCreated
     if (chargeStrength === undefined) return;
@@ -138,7 +169,7 @@ export function useSimulation<N extends Node, L extends Link>({
   const gravityStrength = gravityForce?.strength;
   const gravityCenterX = gravityForce?.center_x;
   const gravityCenterY = gravityForce?.center_y;
-  useEffect(() => {
+  useSettledLayoutEffect(() => {
     if (!simulation) return;
     if (gravityStrength === undefined || gravityCenterX === undefined || gravityCenterY === undefined) return;
     simulation.force('center', forceCenter(gravityCenterX, gravityCenterY).strength(gravityStrength));
@@ -150,7 +181,7 @@ export function useSimulation<N extends Node, L extends Link>({
 
   const linkStrength = linkForce?.strength;
   const linkLength = linkForce?.length;
-  useEffect(() => {
+  useSettledLayoutEffect(() => {
     if (!simulation) return;
     if (linkStrength === undefined || linkLength === undefined) return;
     simulation.force(
@@ -167,6 +198,25 @@ export function useSimulation<N extends Node, L extends Link>({
       simulation.force('link', null);
     };
   }, [simulation, linkStrength, linkLength, simulationLinks]);
+
+  // after the force effects and before the browser paints, so the first frame
+  // already shows the settled graph
+  useSettledLayoutEffect(() => {
+    if (!instantLayout || !simulation) return;
+    // d3's default cooling lasts 300 ticks
+    simulation.tick(300);
+    forceUpdate();
+  }, [
+    instantLayout,
+    simulation,
+    chargeStrength,
+    gravityStrength,
+    gravityCenterX,
+    gravityCenterY,
+    linkStrength,
+    linkLength,
+    simulationLinks,
+  ]);
 
   return {
     simulation,

@@ -53,6 +53,11 @@ export type GraphType<N extends Node = Node, L extends Link = Link> = {
    * Small values like 0.05 reproduce a perpetual "floating" motion.
    */
   ambientAlphaTarget?: number;
+  /**
+   * Computes the layout before the first paint instead of animating it.
+   * Blocks the main thread while it computes, so keep it for small and medium graphs.
+   */
+  instantLayout?: boolean;
   /** Called once per simulation instance, right after it is created. */
   onSimulationCreated?: (simulation: Simulation<NodeType, SimulationLinkDatum<NodeType>>) => void;
   containerId?: string;
@@ -69,6 +74,7 @@ function GraphComponent<N extends Node, L extends Link>({
   chargeForce,
   isNodeDraggable = true,
   ambientAlphaTarget,
+  instantLayout,
   onSimulationCreated,
   containerClassName,
   containerId,
@@ -82,6 +88,7 @@ function GraphComponent<N extends Node, L extends Link>({
     chargeForce,
     isNodeDraggable,
     ambientAlphaTarget,
+    instantLayout,
     onSimulationCreated,
   });
   useZoom(zoomScale, onZoom);

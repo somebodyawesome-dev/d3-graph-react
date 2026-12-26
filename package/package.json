@@ -1,6 +1,6 @@
 {
   "name": "d3-graph-react",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "React component for interactive force-directed graphs, built on d3-force. Nodes and links are your own React components.",
   "homepage": "https://somebodyawesome-dev.github.io/d3-graph-react/",
   "main": "./lib/cjs/index.js",

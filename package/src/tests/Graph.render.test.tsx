@@ -1,4 +1,5 @@
 import { act, render } from '@testing-library/react';
+import { Suspense } from 'react';
 import { Graph, LinkComponentType, NodeComponentType } from '../Graph';
 import { createSimCapture, sampleGraph, tickSim } from './testUtils';
 
@@ -162,6 +163,51 @@ describe('<Graph /> rendering', () => {
       tick();
     });
     expect(container.querySelector('.node')!.getAttribute('transform')).toBe('translate(77,0)');
+  });
+
+  it('leaves a settled layout alone when its Suspense boundary hides and shows it', async () => {
+    const cap = createSimCapture();
+    const graph = sampleGraph();
+    let release = () => undefined as void;
+    const pending = new Promise<void>((resolve) => (release = resolve));
+    let ready = false;
+    const Panel = () => {
+      if (!ready) throw pending;
+      return null;
+    };
+    const app = (open: boolean) => (
+      <Suspense fallback="loading">
+        <Graph
+          graph={graph}
+          chargeForce={{ strength: -50 }}
+          linkForce={{ strength: 1, length: 100 }}
+          gravityForce={{ strength: 0.1, center_x: 0, center_y: 0 }}
+          onSimulationCreated={cap.capture}
+        />
+        {open && <Panel />}
+      </Suspense>
+    );
+    const { rerender, container } = render(app(false));
+    const sim = cap.current;
+    const forces = () => ['charge', 'link', 'center'].map((name) => sim.force(name));
+    act(() => {
+      sim.stop().alpha(0.001);
+    });
+    const before = forces();
+
+    rerender(app(true));
+    expect(container).toHaveTextContent('loading');
+    expect(forces()).toEqual(before);
+
+    await act(async () => {
+      ready = true;
+      release();
+      await pending;
+    });
+    expect(container).not.toHaveTextContent('loading');
+    expect(cap.sims).toHaveLength(1);
+    forces().forEach((force, i) => expect(force).toBe(before[i]));
+    expect(sim.alpha()).toBe(0.001);
   });
 
   it('keeps rendering and ticking after the graph prop is replaced', () => {

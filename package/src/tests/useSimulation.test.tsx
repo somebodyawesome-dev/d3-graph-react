@@ -12,6 +12,7 @@ type HookProps = {
   chargeForce?: { strength: number };
   isNodeDraggable?: boolean;
   ambientAlphaTarget?: number;
+  instantLayout?: boolean;
   onSimulationCreated?: (sim: Sim) => void;
 };
 
@@ -177,6 +178,46 @@ describe('useSimulation()', () => {
     });
 
     names.forEach((name) => expect(cap.current.force(name)).toBe(custom));
+  });
+
+  it('keeps the position of nodes that survive a graph change', () => {
+    const cap = createSimCapture();
+    const { rerender } = renderSimulation({ graph: sampleGraph(), onSimulationCreated: cap.captureAndStop });
+    Object.assign(cap.current.nodes()[2], { x: 320, y: 240 });
+
+    // gamma moves from index 2 to index 0, delta is new
+    rerender({
+      graph: { nodes: [{ id: 'gamma' }, { id: 'delta' }], links: [] },
+      onSimulationCreated: cap.captureAndStop,
+    });
+
+    expect(cap.sims).toHaveLength(2);
+    expect(cap.current.nodes()[0]).toMatchObject({ id: 'gamma', index: 0, x: 320, y: 240 });
+    expect(cap.current.nodes()[1]).toMatchObject({ id: 'delta', index: 1, x: 5, y: 0 });
+  });
+
+  it('lays the graph out up front with instantLayout, also after a force change', () => {
+    const cap = createSimCapture();
+    const graph = sampleGraph();
+    const props = { graph, instantLayout: true, onSimulationCreated: cap.capture };
+    const linkForce = { strength: 1, length: 100 };
+    const { result, rerender } = renderSimulation({ ...props, linkForce });
+    const sim = cap.current;
+    const linkLength = () => {
+      const [a, b] = result.current.simulationNodes;
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+
+    expect(sim.alpha()).toBeLessThan(0.0011);
+    expect(linkLength()).toBeCloseTo(100, 0);
+
+    rerender({ ...props, linkForce: { strength: 1, length: 180 } });
+    expect(cap.sims).toHaveLength(1);
+    expect(sim.alpha()).toBeLessThan(0.0011);
+    expect(linkLength()).toBeCloseTo(180, 0);
+    act(() => {
+      sim.stop();
+    });
   });
 
   it('applies ambientAlphaTarget so the simulation keeps floating', () => {

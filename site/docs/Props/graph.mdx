@@ -85,9 +85,11 @@ const links = rawLinks.flatMap((link) => {
 
 ## Updating the data
 
-The simulation is rebuilt, and the layout restarts, when the node `id`s or the link endpoints
-change. Edits to your own fields (a label, a color) re-render in place and keep the layout. Treat
-the data immutably — create a new object instead of mutating the arrays in place:
+The simulation is rebuilt when the node `id`s or the link endpoints change. Nodes whose `id` was
+already there start from their current position, so the graph adjusts instead of starting over. To
+lay everything out from scratch, for example when you switch to another dataset, change the `key`
+of `<Graph>`. Edits to your own fields (a label, a color) re-render in place. Treat the data
+immutably — create a new object instead of mutating the arrays in place:
 
 ```tsx
 const [data, setData] = useState(initialData);

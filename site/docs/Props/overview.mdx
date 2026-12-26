@@ -38,6 +38,7 @@ type-safety in `NodeComponent` and `LinkComponent`.
 | [`chargeForce`](./chargeForce) | `{ strength }` | off | Makes nodes repel (negative) or attract (positive) each other. |
 | [`isNodeDraggable`](#isnodedraggable) | `boolean` | `true` | Enables drag-and-drop on nodes. |
 | [`ambientAlphaTarget`](./ambientAlphaTarget) | `number` | `0` | Keeps the simulation gently running instead of settling. |
+| [`instantLayout`](#instantlayout) | `boolean` | `false` | Computes the layout before the first paint instead of animating it. |
 | [`onSimulationCreated`](./onSimulationCreated) | `(simulation) => void` | — | Hands you the raw d3-force simulation instance. |
 | [`containerId`](#styling-hooks) | `string` | — | `id` applied to the container `<div>`. |
 | [`containerClassName`](#styling-hooks) | `string` | `"d3gr-w-full d3gr-flex"` | Class applied to the container `<div>`. |
@@ -58,6 +59,22 @@ it rejoins the simulation, which briefly reheats so the layout can adapt. Set
 ```tsx
 <Graph graph={data} isNodeDraggable={false} />
 ```
+
+## `instantLayout`
+
+By default the graph animates into place, which takes about five seconds. With `instantLayout` the
+layout is computed first, so the graph appears already settled:
+
+```tsx
+<Graph graph={data} instantLayout />
+```
+
+The same happens when the data or a force prop changes. Dragging still animates.
+
+:::warning It blocks the page while it computes
+Expect about 0.2 s for 300 nodes and 0.7 s for 1000 on a fast desktop, and around four times that
+on a slow device.
+:::
 
 ## Styling hooks
 
