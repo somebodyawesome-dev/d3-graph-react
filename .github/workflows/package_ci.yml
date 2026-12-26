@@ -36,3 +36,6 @@ jobs:
 
       - name: Lint and Build package
         run: cd package && yarn run lint && yarn run build
+
+      - name: Load the bundle in plain Node
+        run: node -e "require('./package')"

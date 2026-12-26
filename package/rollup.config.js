@@ -12,7 +12,9 @@ function injectImport() {
   return {
     name: 'inject-import',
     renderChunk(code, _chunk, { format }) {
-      const importStatement = format === 'cjs' ? `require('./index.css');\n` : `import './index.css';\n`;
+      // Node resolves to the cjs file and cannot load css (SSR, vitest); bundlers still see the require
+      const importStatement =
+        format === 'cjs' ? `try{require('./index.css')}catch(e){}\n` : `import './index.css';\n`;
       return importStatement + code;
     },
   };
