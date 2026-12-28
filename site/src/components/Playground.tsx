@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import CodeBlock from "@theme/CodeBlock";
 import { Graph } from "d3-graph-react";
 import { forceCollide, forceX, forceY } from "d3-force";
-import { characters, relationships } from "../examples/theoffice/theoffice";
+import { characters, relationships, COLORS } from "../examples/theoffice/theoffice";
 import {
   nodes as departmentNodes,
   links as departmentLinks,
@@ -19,24 +19,18 @@ const CustomLink = ({ sourceNode, sourceNodeRef, targetNode, targetNodeRef, link
   const { offsetWidth: sw, offsetHeight: sh } = sourceNodeRef.current;
   const { offsetWidth: tw, offsetHeight: th } = targetNodeRef.current;
 
+  const d = `M ${sourceNode.x + sw / 2},${sourceNode.y + sh / 2}
+          L ${targetNode.x + tw / 2} ${targetNode.y + th / 2}`;
+
   return (
-    <path
-      d={`M ${sourceNode.x + sw / 2},${sourceNode.y + sh / 2}
-          L ${targetNode.x + tw / 2} ${targetNode.y + th / 2}`}
-      stroke={link?.color || "var(--dgr-edge)"}
-      strokeWidth={2}
-      strokeDasharray={link?.type === "Hookup/Fling" ? "5,3" : undefined}
-      fill="none"
-    />
+    <g fill="none">
+      <title>{link.label}</title>
+      <path d={d} stroke={link.color} strokeWidth={2} />
+      {/* a 2px line is too thin to hover */}
+      <path d={d} stroke="transparent" strokeWidth={14} />
+    </g>
   );
 };
-
-const officeLegend = [
-  { color: "#e91e63", label: "Married" },
-  { color: "#2196f3", label: "Engaged" },
-  { color: "#4caf50", label: "Dated" },
-  { color: "#ff9800", label: "Hookup / Fling" },
-];
 
 // tuned per dataset: character portraits are 70px circles, department
 // bubbles go up to ~180px wide
@@ -120,7 +114,7 @@ function Playground() {
             source: sourceIndex,
             target: targetIndex,
             color: relation.color,
-            type: relation.type,
+            label: `${characters[sourceIndex].name} and ${characters[targetIndex].name}: ${relation.label}`,
           };
         })
         .filter(Boolean),
@@ -157,7 +151,7 @@ function Playground() {
             value={selectedExample}
             onChange={(e) => switchExample(e.target.value as keyof typeof DATASET_TUNING)}
           >
-            <option value="theoffice">Romances in The Office</option>
+            <option value="theoffice">Relationships in The Office</option>
             <option value="department">Agile organization</option>
           </select>
 
@@ -224,7 +218,7 @@ function Playground() {
             <>
               <SectionTitle>Legend</SectionTitle>
               <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                {officeLegend.map(({ color, label }) => (
+                {Object.entries(COLORS).map(([label, color]) => (
                   <li key={label} className="flex items-center gap-2 text-sm text-ink">
                     <span
                       className="inline-block h-3 w-3 rounded-sm"
@@ -279,6 +273,7 @@ function Playground() {
       </div>
       <p className="text-sm text-muted">
         Drag a node to move it. Ctrl or ⌘ + scroll, or two fingers, to zoom.
+        {selectedExample === "theoffice" && " Hover a line to read the relationship."}
       </p>
       <h2>Your settings as props</h2>
       <CodeBlock language="tsx">
