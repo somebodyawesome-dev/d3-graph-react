@@ -36,11 +36,12 @@ const CustomLink = ({ sourceNode, sourceNodeRef, targetNode, targetNodeRef, link
 // bubbles go up to ~180px wide
 const DATASET_TUNING = {
   theoffice: {
-    linkLength: 140,
-    linkStrength: 0.5,
+    linkLength: 50,
+    linkStrength: 1,
     gravityStrength: 0.1,
-    chargeStrength: -60,
-    collideRadius: 48,
+    chargeStrength: -250,
+    collideRadius: 45,
+    centerPull: 0.15,
   },
   department: {
     linkLength: 190,
@@ -48,6 +49,7 @@ const DATASET_TUNING = {
     gravityStrength: 0.1,
     chargeStrength: -300,
     collideRadius: 85,
+    centerPull: 0.06,
   },
 } as const;
 
@@ -255,8 +257,8 @@ function Playground() {
                 // gravityForce (forceCenter) only recenters the mean, so charge
                 // would push the disconnected clusters offscreen; forceX/forceY
                 // actually pull every node back toward the middle
-                simulation.force("x", forceX(cx).strength(0.06) as any);
-                simulation.force("y", forceY(cy).strength(0.06) as any);
+                simulation.force("x", forceX(cx).strength(tuning.centerPull) as any);
+                simulation.force("y", forceY(cy).strength(tuning.centerPull) as any);
                 // scatter initial positions in a spiral around the center so the
                 // graph doesn't fly in from the top-left corner
                 const simNodes = simulation.nodes();
