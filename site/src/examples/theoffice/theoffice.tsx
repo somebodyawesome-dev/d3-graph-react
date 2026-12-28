@@ -1,4 +1,4 @@
-type RelationshipType = "Dated" | "Married" | "Engaged" | "Hookup/Fling";
+type RelationshipType = "Romance" | "Work" | "Friends" | "Rivals" | "Family";
 
 interface Character {
   id: number;
@@ -11,13 +11,15 @@ interface Relationship {
   target: number; // character id
   type: RelationshipType;
   color: string;
+  label: string; // follows both names in the tooltip, source first
 }
 
 const COLORS: Record<RelationshipType, string> = {
-  Married: "#e91e63",
-  Engaged: "#2196f3",
-  Dated: "#4caf50",
-  "Hookup/Fling": "#ff9800",
+  Romance: "#e0245e",
+  Work: "#3b82f6",
+  Friends: "#0a9396",
+  Rivals: "#d97706",
+  Family: "#8b46c9",
 };
 
 const characters: Character[] = [
@@ -53,52 +55,90 @@ const characters: Character[] = [
   { id: 29, name: "Pete Miller", image: "Pete-Miller.jpg" },
   { id: 30, name: "Esther Bruegger", image: "Esther.jpg" },
   { id: 31, name: "Gabe Lewis", image: "Gabe-Lewis.jpg" },
+  { id: 32, name: "Charles Miner", image: "Charles-Miner.jpg" },
+  { id: 33, name: "Jo Bennett", image: "Jo-Bennett.jpg" },
+  { id: 34, name: "Robert California", image: "Robert-California.jpg" },
+  { id: 35, name: "Nellie Bertram", image: "Nellie-Bertram.jpg" },
+  { id: 36, name: "Deangelo Vickers", image: "Deangelo-Vickers.jpg" },
+  { id: 37, name: "Clark Green", image: "Clark-Green.jpg" },
 ];
 
 const rel = (
   source: number,
   target: number,
-  type: RelationshipType
-): Relationship => ({ source, target, type, color: COLORS[type] });
+  type: RelationshipType,
+  label: string
+): Relationship => ({ source, target, type, color: COLORS[type], label });
 
+// only what happens between the characters in the aired show, one link per pair
 const relationships: Relationship[] = [
-  // Jim & Pam's circle
-  rel(0, 1, "Married"), // Jim — Pam
-  rel(0, 24, "Dated"), // Jim — Karen (S3)
-  rel(23, 1, "Engaged"), // Roy — Pam (S1–S3)
-  rel(1, 25, "Dated"), // Pam — Danny Cordray (a couple of dates, revealed in "The Sting")
+  // Michael and the people he manages
+  rel(4, 2, "Work", "regional manager and his devoted salesman and assistant"), // Michael — Dwight
+  rel(4, 0, "Work", "boss and salesman, later co-managers"), // Michael — Jim
+  rel(4, 1, "Friends", "boss and receptionist who become friends"), // Michael — Pam
+  rel(4, 7, "Work", "boss and temp, who is later promoted above him"), // Michael — Ryan
+  rel(4, 11, "Friends", "boss and receptionist, who sees him as a father figure"), // Michael — Erin
+  rel(4, 13, "Work", "boss and salesman, who barely hides his dislike of him"), // Michael — Stanley
+  rel(4, 19, "Work", "he hits her with his car and starts a charity run"), // Michael — Meredith
+  rel(4, 20, "Work", "boss and employee, who talks him out of firing him"), // Michael — Creed
+  rel(4, 5, "Romance", "get engaged, move to Colorado and have children"), // Michael — Holly
+  rel(9, 4, "Romance", "his boss at corporate, who also becomes his girlfriend"), // Jan — Michael
+  rel(4, 10, "Romance", "dated briefly, to the horror of her daughter Pam"), // Michael — Helene
+  rel(4, 26, "Romance", "an affair, he learns she is married"), // Michael — Donna
 
-  // Dwight & Angela's circle
-  rel(2, 3, "Married"), // Dwight — Angela (married in the finale)
-  rel(2, 27, "Hookup/Fling"), // Dwight — Isabel (Niagara wedding)
-  rel(2, 30, "Dated"), // Dwight — Esther (S9)
-  rel(8, 3, "Engaged"), // Andy — Angela (S5)
-  rel(3, 21, "Married"), // Angela — the Senator
-  rel(17, 21, "Hookup/Fling"), // Oscar — the Senator (the S9 affair)
+  // Corporate and the managers after Michael
+  rel(32, 4, "Rivals", "new vice president whose strict oversight leads Michael to quit"), // Charles — Michael
+  rel(32, 0, "Rivals", "new vice president who takes an instant dislike to him"), // Charles — Jim
+  rel(33, 4, "Work", "Sabre CEO and branch manager"), // Jo — Michael
+  rel(33, 31, "Work", "CEO and her representative in Scranton"), // Jo — Gabe
+  rel(33, 20, "Work", "CEO who makes him acting manager"), // Jo — Creed
+  rel(36, 4, "Work", "the first manager hired to replace Michael"), // Deangelo — Michael
+  rel(34, 33, "Work", "he talks her into giving him her job as CEO"), // Robert California — Jo
+  rel(34, 8, "Work", "CEO who makes Andy regional manager"), // Robert California — Andy
+  rel(35, 8, "Rivals", "she takes his job as manager while he is away"), // Nellie — Andy
+  rel(35, 1, "Friends", "start off badly but become friends"), // Nellie — Pam
 
-  // Michael's love life
-  rel(4, 5, "Married"), // Michael — Holly
-  rel(4, 9, "Dated"), // Michael — Jan
-  rel(4, 10, "Dated"), // Michael — Helene, Pam's mom ("Double Date")
-  rel(4, 26, "Hookup/Fling"), // Michael — Donna (she was married)
+  // Jim and Pam's circle
+  rel(0, 1, "Romance", "colleagues who become a couple and marry"), // Jim — Pam
+  rel(0, 24, "Romance", "dated after meeting at the Stamford branch"), // Jim — Karen
+  rel(24, 1, "Rivals", "friendly colleagues who both want to be with Jim"), // Karen — Pam
+  rel(23, 1, "Romance", "engaged for years, she calls off the wedding"), // Roy — Pam
+  rel(23, 0, "Rivals", "Roy tries to attack Jim at the office for kissing Pam"), // Roy — Jim
+  rel(1, 25, "Romance", "went on a couple of dates before she was with Jim"), // Pam — Danny
+  rel(10, 1, "Family", "mother and daughter"), // Helene — Pam
+  rel(27, 1, "Friends", "friends, Isabel is a bridesmaid at Pam's wedding"), // Isabel — Pam
+  rel(0, 2, "Rivals", "prankster and target who end up as friends"), // Jim — Dwight
+  rel(1, 2, "Friends", "unlikely friends"), // Pam — Dwight
+  rel(0, 12, "Work", "work together at the sports startup Athlead"), // Jim — Darryl
 
-  // The annex and the warehouse
-  rel(6, 7, "Dated"), // Kelly — Ryan
-  rel(7, 11, "Hookup/Fling"), // Ryan — Erin (brief, secret)
-  rel(12, 6, "Dated"), // Darryl — Kelly
-  rel(12, 28, "Dated"), // Darryl — Val (S8)
+  // Dwight, Angela and Andy
+  rel(2, 3, "Romance", "secret couple who marry in the finale"), // Dwight — Angela
+  rel(2, 27, "Romance", "a fling that starts at Jim and Pam's wedding"), // Dwight — Isabel
+  rel(2, 30, "Romance", "dated in the last season"), // Dwight — Esther
+  rel(2, 37, "Work", "salesman and the new hire nicknamed Dwight Jr."), // Dwight — Clark
+  rel(2, 8, "Rivals", "compete for Michael's favor and for Angela"), // Dwight — Andy
+  rel(8, 3, "Romance", "engaged until he learns of her affair with Dwight"), // Andy — Angela
+  rel(8, 22, "Romance", "dated until he leaves her for Erin"), // Andy — Jessica
+  rel(3, 21, "Romance", "married, then divorced"), // Angela — the Senator
+  rel(3, 15, "Rivals", "fight over the Party Planning Committee"), // Angela — Phyllis
+  rel(3, 17, "Friends", "fellow accountants and friends, despite his affair with her husband"), // Angela — Oscar
+  rel(17, 21, "Romance", "a secret affair"), // Oscar — the Senator
+  rel(17, 18, "Romance", "a couple in the early seasons, later broken up"), // Oscar — Gil
 
-  // Erin's suitors
-  rel(8, 11, "Dated"), // Andy — Erin (S7–S9)
-  rel(31, 11, "Dated"), // Gabe — Erin (S7)
-  rel(11, 29, "Dated"), // Erin — Pete (S9)
-
-  // The rest of the office
-  rel(13, 14, "Hookup/Fling"), // Stanley — Cynthia (his affair; his wife was Teri)
-  rel(15, 16, "Married"), // Phyllis — Bob Vance, Vance Refrigeration
-  rel(17, 18, "Dated"), // Oscar — Gil
-  rel(19, 20, "Hookup/Fling"), // Meredith — Creed
-  rel(8, 22, "Dated"), // Andy — Jessica (S8)
+  // Erin, Kelly, the warehouse and the sales desks
+  rel(8, 11, "Romance", "dated twice, broke up for good in the last season"), // Andy — Erin
+  rel(31, 11, "Romance", "dated until she breaks up with him in public"), // Gabe — Erin
+  rel(31, 8, "Rivals", "rivals for Erin, whom they both date"), // Gabe — Andy
+  rel(11, 29, "Romance", "colleagues who become a couple"), // Erin — Pete
+  rel(29, 37, "Work", "hired together in customer service"), // Pete — Clark
+  rel(6, 11, "Friends", "friends in the office"), // Kelly — Erin
+  rel(6, 7, "Romance", "on and off couple"), // Kelly — Ryan
+  rel(12, 6, "Romance", "dated"), // Darryl — Kelly
+  rel(12, 28, "Romance", "he falls for her when she joins the warehouse, and they date"), // Darryl — Val
+  rel(12, 23, "Work", "warehouse foreman and dock worker who are good friends"), // Darryl — Roy
+  rel(13, 15, "Work", "salespeople who sit together and often have lunch"), // Stanley — Phyllis
+  rel(13, 14, "Romance", "have an affair while he is married"), // Stanley — Cynthia
+  rel(15, 16, "Romance", "married, he owns Vance Refrigeration"), // Phyllis — Bob
 ];
 
-export { characters, relationships };
+export { characters, relationships, COLORS };
