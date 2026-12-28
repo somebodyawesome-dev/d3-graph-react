@@ -605,3 +605,11 @@ pre {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* a node's square wrapper would block hovering the links behind its round corners */
+#playground-graph foreignObject {
+  pointer-events: none;
+}
+#playground-graph foreignObject > div > * {
+  pointer-events: auto;
+}
